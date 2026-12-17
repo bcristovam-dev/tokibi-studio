@@ -31,3 +31,19 @@ Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguin
   - Rotas `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`, `/api/workspaces` e `/api/workspaces/switch`.
   - Tela `/login` (Entrar / Criar conta), `WorkspaceHeader` (seletor + criação de workspace + logout) e isolamento estrito de `activeWorkspaceId` no `RequestContext` do Mastra (`getWorkspaceSummaryTool`).
   - Suíte de testes de autenticação e isolamento multi-tenant em `tests/integration/auth-workspace.test.ts` (9/9 testes passando).
+
+## [Unreleased] — Fase 1: API Studio, Proxy Anti-SSRF & Cofre de Credenciais
+
+### Adicionado
+- **Cofre de Credenciais AES-256-GCM (`src/server/vault/`):**
+  - Criptografia autenticada com IV aleatório único de 12 bytes e `authTag` de 16 bytes usando `TOKIBI_VAULT_KEY`, com injeção em memória (`bearer`, `api_key_header`, `api_key_query`, `basic`, `custom_headers`) sem exposição de segredos ao frontend.
+  - Serviço multi-tenant `src/server/services/credential.service.ts` e rotas `/api/credentials` e `/api/credentials/[id]`.
+- **Proxy HTTP Seguro Anti-SSRF (`src/server/proxy/`):**
+  - Validação de protocolo (`http`/`https`), resolução DNS com bloqueio de ranges privados/loopback/link-local/metadata (`127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.169.254`, `::1`, `fc00::/7`, `fe80::/10`, `::ffff:*`), revalidação de redirects (máx. 3), timeout rígido (`1s–30s`), limite de resposta (`5 MB`) e sanitização de headers sensíveis.
+  - Rota `POST /api/proxy` integrada ao Cofre e à inferência de schema.
+- **Inferência de Schema JSON & Importador cURL:**
+  - `src/server/datasets/schema-inference.ts`: inferência recursiva de JSON Schema (tipos + formatos `uuid`, `email`, `date-time`, `uri`) e detecção automática de caminhos tabulares (`rootPath`) prontos para DataSets.
+  - `src/lib/curl-parser.ts`: parser completo de comandos `curl` para importação em 1 clique.
+- **Interface API Studio (`/api-studio`):**
+  - CRUD completo de conexões (`/api/connections`, `/api/connections/[id]`) e UI estilo Postman em `src/app/api-studio/page.tsx` + `src/components/api-studio/api-studio-client.tsx` (Params, Headers, Body JSON, seletor de credencial, gerenciador do Cofre, Importar cURL e visualização de resposta + Schema Inferido).
+  - Suíte unitária em `tests/unit/phase1-api-studio.test.ts` (15/15 testes passando no total).
