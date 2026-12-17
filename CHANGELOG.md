@@ -98,3 +98,6 @@ Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguin
 - **Interface de Automações & Painel CoAgents (`/automations`):**
   - `src/app/automations/page.tsx` + `src/components/automations/automations-client.tsx` com construtor visual de etapas, progresso em tempo real estilo CoAgents e histórico de execuções.
   - Suíte de integração + Chaos Testing com AIMock em `tests/integration/phase5-automations-chaos.test.ts`.
+- **Navegação Global & Tools Globais de Criação pelo Chat:**
+  - Barra de navegação global com indicador de rota ativa adicionada em `WorkspaceHeader` (`Início`, `API Studio`, `DataSets`, `Dashboards`, `HITL & Auditoria`, `Automações`).
+  - Tools server-side globais no Mastra (`src/mastra/tools/studio-builder-tools.ts`: `create-dashboard`, `add-widget-to-dashboard`, `create-automation`) permitindo criar dashboards, widgets e workflows pelo chat a partir de qualquer tela.

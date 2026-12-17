@@ -1,8 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Building2, LogOut, Plus, User as UserIcon } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  Activity,
+  Building2,
+  Database,
+  Home,
+  LayoutDashboard,
+  LogOut,
+  Plus,
+  ShieldCheck,
+  User as UserIcon,
+  Workflow,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -22,8 +34,18 @@ interface WorkspaceHeaderProps {
   workspaces: WorkspaceSummary[];
 }
 
+const NAV_ITEMS = [
+  { href: "/", label: "Início", icon: Home },
+  { href: "/api-studio", label: "API Studio", icon: ShieldCheck },
+  { href: "/datasets", label: "DataSets", icon: Database },
+  { href: "/dashboards", label: "Dashboards", icon: LayoutDashboard },
+  { href: "/audit", label: "HITL & Auditoria", icon: Activity },
+  { href: "/automations", label: "Automações", icon: Workflow },
+];
+
 export function WorkspaceHeader({ user, activeWorkspace, workspaces }: WorkspaceHeaderProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
@@ -86,7 +108,7 @@ export function WorkspaceHeader({ user, activeWorkspace, workspaces }: Workspace
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-border bg-card px-4 py-3">
+    <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-card px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <Building2 className="h-4 w-4 text-primary" />
@@ -137,10 +159,33 @@ export function WorkspaceHeader({ user, activeWorkspace, workspaces }: Workspace
         </div>
       </div>
 
+      {/* Navegação Global entre todos os módulos */}
+      <nav aria-label="Navegação principal" className="flex flex-wrap items-center gap-1 border-t border-border pt-2">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive =
+            item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+          return (
+            <Button
+              key={item.href}
+              asChild
+              size="sm"
+              variant={isActive ? "default" : "ghost"}
+              className="h-8 text-xs"
+            >
+              <Link href={item.href}>
+                <Icon className="h-3.5 w-3.5" />
+                {item.label}
+              </Link>
+            </Button>
+          );
+        })}
+      </nav>
+
       {creating ? (
         <form
           onSubmit={(e) => void handleCreateWorkspace(e)}
-          className="flex flex-wrap items-center gap-2 pt-1"
+          className="flex flex-wrap items-center gap-2 border-t border-border pt-2"
         >
           <input
             type="text"
