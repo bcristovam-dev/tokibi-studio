@@ -32,8 +32,17 @@ Registro cronológico de decisões técnicas, aprendizados, obstáculos encontra
 - **Cota MCP do ClickUp:** atingimos o limite diário de `100/100` chamadas após criar toda a trilha do projeto; sincronização do `0.3.1` e `0.4` ficou agendada no `HANDOFF.md` para amanhã.
 
 ### Próximos Passos
-- Sincronizar cards `0.3.1`, `0.4`, `0.5`, `Fase 1` e `Fase 2` no ClickUp assim que a cota diária do MCP renovar.
-- Iniciar a **Fase 3 — Construtor de Dashboards com Generative UI (CopilotKit + AG-UI Shared State + Widgets KPI/Charts/DataTable)**.
+- Sincronizar cards `0.3.1`, `0.4`, `0.5`, `Fase 1`, `Fase 2` e `Fase 3` no ClickUp assim que a cota diária do MCP renovar.
+- Iniciar a **Fase 4 — Ferramenta Interna, Human-in-the-Loop (HITL) com Cards Editáveis e Log de Auditoria Imutável**.
+
+---
+
+## 2026-12-17 — Fase 3: Construtor de Dashboards com Generative UI (CopilotKit + AG-UI)
+
+### O que fizemos
+- Implementamos o motor de analytics (`src/lib/dashboard-analytics.ts`) e o CRUD completo de dashboards e widgets (`dashboard.service.ts` + `/api/dashboards/*`).
+- Criamos os 5 widgets responsivos em `src/components/widgets/` (`kpi`, `bar_chart`, `line_chart`, `pie_chart`, `data_table`) + `WidgetRenderer` em grid de 12 colunas.
+- Entregamos o **Construtor de Dashboards** em `/dashboards` com **AG-UI Shared State**, barra de filtros globais e ações Generative UI (`addDashboardWidget`, `setDashboardFilter`, `removeDashboardWidget`) via CopilotKit.
 
 ---
 

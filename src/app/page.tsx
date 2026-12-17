@@ -31,8 +31,8 @@ const modules = [
     description:
       "Canvas responsivo com KPIs, gráficos e tabelas sincronizados via CopilotKit AG-UI.",
     icon: LayoutDashboard,
-    phase: "Fase 3",
-    href: null,
+    phase: "Fase 3 — Ativo",
+    href: "/dashboards",
   },
   {
     title: "HITL & Auditoria",
