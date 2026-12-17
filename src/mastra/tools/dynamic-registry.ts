@@ -92,6 +92,7 @@ export function createReadToolFromDataset(workspaceId: string, dataset: Dataset)
         : undefined;
 
       return {
+        datasetId: dataset.id,
         dataset: dataset.name,
         slug: dataset.slug,
         fromCache: result.fromCache,

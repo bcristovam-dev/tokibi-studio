@@ -110,6 +110,11 @@ export function ApiStudioClient({
   const [showCurl, setShowCurl] = useState(false);
   const [curlText, setCurlText] = useState("");
 
+  // Importar OpenAPI 3.0
+  const [showOpenApi, setShowOpenApi] = useState(false);
+  const [openApiText, setOpenApiText] = useState("");
+  const [importingOpenApi, setImportingOpenApi] = useState(false);
+
   // Cofre de Credenciais
   const [showVault, setShowVault] = useState(false);
   const [credName, setCredName] = useState("");
@@ -254,6 +259,81 @@ export function ApiStudioClient({
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleImportOpenApi() {
+    if (!openApiText.trim()) return;
+    setImportingOpenApi(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const res = await fetch("/api/connections/import-openapi", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ specText: openApiText }),
+      });
+      const data = (await res.json()) as {
+        importedCount?: number;
+        specTitle?: string;
+        connections?: ConnectionItem[];
+        error?: string;
+      };
+      if (!res.ok || !data.connections) {
+        setErrorMsg(data.error ?? "Erro ao importar especificação OpenAPI 3.0.");
+        return;
+      }
+      setConnections((prev) => [...data.connections!, ...prev]);
+      const firstImported = data.connections[0];
+      if (firstImported) {
+        loadConnection(firstImported);
+      }
+      setShowOpenApi(false);
+      setOpenApiText("");
+      setSuccessMsg(
+        `Importados ${data.importedCount ?? data.connections.length} endpoint(s) de "${data.specTitle ?? "OpenAPI"}".`,
+      );
+    } catch {
+      setErrorMsg("Erro de rede ao importar OpenAPI.");
+    } finally {
+      setImportingOpenApi(false);
+    }
+  }
+
+  function loadOpenApiSample() {
+    setOpenApiText(
+      JSON.stringify(
+        {
+          openapi: "3.0.0",
+          info: { title: "JSONPlaceholder Demo API", version: "1.0.0" },
+          servers: [{ url: "https://jsonplaceholder.typicode.com" }],
+          paths: {
+            "/posts": {
+              get: {
+                summary: "Listar Posts",
+                parameters: [{ name: "userId", in: "query", schema: { type: "integer" } }],
+              },
+              post: {
+                summary: "Criar Novo Post",
+                requestBody: {
+                  content: {
+                    "application/json": {
+                      example: { title: "Novo Post", body: "Conteúdo via OpenAPI", userId: 1 },
+                    },
+                  },
+                },
+              },
+            },
+            "/todos": {
+              get: {
+                summary: "Listar Tarefas (Todos)",
+              },
+            },
+          },
+        },
+        null,
+        2,
+      ),
+    );
   }
 
   async function handleDeleteConnection() {
@@ -410,7 +490,7 @@ export function ApiStudioClient({
               Nova
             </Button>
           </div>
-          <div className="flex gap-2 pt-2">
+          <div className="flex flex-wrap gap-1.5 pt-2">
             <Button
               size="sm"
               variant="outline"
@@ -424,6 +504,15 @@ export function ApiStudioClient({
               size="sm"
               variant="outline"
               className="flex-1 text-xs"
+              onClick={() => setShowOpenApi((v) => !v)}
+            >
+              <Code2 className="h-3.5 w-3.5" />
+              OpenAPI
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="w-full text-xs"
               onClick={() => setShowVault((v) => !v)}
             >
               <KeyRound className="h-3.5 w-3.5" />
@@ -468,6 +557,56 @@ export function ApiStudioClient({
 
       {/* Área principal */}
       <div className="flex flex-col gap-4">
+        {showOpenApi ? (
+          <Card>
+            <CardHeader className="pb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="text-sm">Importar OpenAPI 3.0 / Swagger JSON</CardTitle>
+                  <CardDescription className="text-xs">
+                    Importa múltiplos endpoints GET (Read) e POST/PUT/PATCH/DELETE (Write com HITL)
+                    em lote para o workspace ativo.
+                  </CardDescription>
+                </div>
+                <Button type="button" size="sm" variant="ghost" onClick={loadOpenApiSample}>
+                  Carregar exemplo
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2">
+              <textarea
+                rows={7}
+                value={openApiText}
+                onChange={(e) => setOpenApiText(e.target.value)}
+                placeholder='{"openapi":"3.0.0","info":{"title":"Minha API"},"servers":[{"url":"https://api.exemplo.com"}],"paths":{"/items":{"get":{"summary":"Listar Itens"}}}}'
+                className="w-full rounded-md border border-border bg-background p-2.5 font-mono text-xs"
+              />
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={importingOpenApi || !openApiText.trim()}
+                  onClick={() => void handleImportOpenApi()}
+                >
+                  {importingOpenApi ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Code2 className="h-3.5 w-3.5" />
+                  )}
+                  Importar Endpoints em Lote
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setShowOpenApi(false)}
+                >
+                  Fechar
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ) : null}
         {/* Painel Importar cURL */}
         {showCurl ? (
           <Card>

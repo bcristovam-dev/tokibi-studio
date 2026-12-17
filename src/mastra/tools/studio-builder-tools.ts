@@ -4,7 +4,11 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { dashboards, datasets } from "@/db/schema";
-import { createWorkspaceAutomation } from "@/server/services/automation.service";
+import {
+  createWorkspaceAutomation,
+  listWorkspaceAutomations,
+} from "@/server/services/automation.service";
+import { executeAutomationWorkflow } from "@/mastra/workflows/runner";
 import {
   createDashboardWidget,
   createWorkspaceDashboard,
@@ -276,10 +280,70 @@ export const createAutomationTool = createTool({
   },
 });
 
+export const runAutomationTool = createTool({
+  id: "run-automation",
+  description:
+    "Executa imediatamente uma automação multi-etapas (workflow) do workspace ativo, persistindo a execução em automation_runs e audit_logs e retornando o progresso etapa a etapa.",
+  inputSchema: z.object({
+    automationIdOrName: z
+      .string()
+      .optional()
+      .describe(
+        "UUID ou nome (parcial) da automação a executar. Se omitido, executa a automação ativa mais recente do workspace.",
+      ),
+  }),
+  execute: async (inputData, context) => {
+    const auth = getAuthenticatedIds(context?.requestContext);
+    if (!auth) {
+      return { executed: false, error: "Sessão autenticada não encontrada." };
+    }
+
+    const allAutomations = await listWorkspaceAutomations(auth.workspaceId);
+    const targetQuery = inputData.automationIdOrName?.trim().toLowerCase();
+    const target = targetQuery
+      ? allAutomations.find(
+          (item) =>
+            item.id === inputData.automationIdOrName ||
+            item.name.toLowerCase().includes(targetQuery),
+        )
+      : allAutomations.find((item) => item.isActive) ?? allAutomations[0];
+
+    if (!target) {
+      return {
+        executed: false,
+        error:
+          "Nenhuma automação encontrada neste workspace. Use create-automation para criar uma primeiro.",
+      };
+    }
+
+    const run = await executeAutomationWorkflow({
+      workspaceId: auth.workspaceId,
+      automationId: target.id,
+      automationName: target.name,
+      triggeredBy: `copilot:${auth.userId}`,
+      actorUserId: auth.userId,
+      definition: target.workflowDefinition,
+    });
+
+    return {
+      executed: true,
+      runId: run.id,
+      automationId: target.id,
+      automationName: target.name,
+      status: run.status,
+      stepsState: run.stepsState,
+      outputSummary: run.outputSummary,
+      errorMessage: run.errorMessage,
+      url: "/automations",
+    };
+  },
+});
+
 export const studioBuilderTools = {
   createDashboardTool,
   addWidgetToDashboardTool,
   createAutomationTool,
+  runAutomationTool,
 };
 
 // Mantém referência limpa caso queiramos buscar dashboard por slug em futuras tools

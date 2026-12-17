@@ -9,6 +9,7 @@ Bem-vindo à documentação oficial de arquitetura e engenharia do **Tokibi Stud
 | [architecture.md](./architecture.md)           | Arquitetura do sistema, camadas, diagramas de componentes, fluxos de dados (API Proxy, DataSets/Tools, AG-UI, HITL e Automações) e ADRs | `0.1` / `86akw2ceb` |
 | [database-schema.md](./database-schema.md)     | Modelagem DER do PostgreSQL, especificação completa das tabelas, chaves, índices, segurança do cofre e escolha do Drizzle ORM           | `0.1` / `86akw2cec` |
 | [project-structure.md](./project-structure.md) | Estrutura completa de pastas por domínio/responsabilidade, fronteiras de importação e convenções de código                              | `0.1` / `86akw2ced` |
+| [roadmap-v2-clickup.md](./roadmap-v2-clickup.md) | Mapeamento completo da V2 (Fases 6 e 7: CopilotKit Generative UI avançada, Multi-Provider LLM, Memória Postgres, Dashboard Pro e Dark Mode) pronto para criação no ClickUp | `Fase 6` & `Fase 7` (standby) |
 
 ## Stack Tecnológica Oficial
 

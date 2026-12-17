@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { useCoAgent, useCopilotAction, useCopilotReadable } from "@copilotkit/react-core";
-import { CopilotSidebar } from "@copilotkit/react-ui";
 import {
   Filter,
   LayoutDashboard,
@@ -832,16 +831,6 @@ export function DashboardBuilderClient({
           })}
         </section>
       )}
-
-      <CopilotSidebar
-        defaultOpen={false}
-        clickOutsideToClose={false}
-        labels={{
-          title: "Tokibi Dashboard Copilot",
-          initial: `Olá! Estou conectado ao dashboard "${activeDashboard?.name ?? "Sem dashboard"}" via AG-UI. Posso adicionar KPIs, gráficos de barra/linha/pizza, tabelas ou aplicar filtros globais por linguagem natural!`,
-          placeholder: "Ex: Adicione um gráfico de barras por empresa...",
-        }}
-      />
     </div>
   );
 }

@@ -2,6 +2,23 @@
 
 Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguindo a estrutura de fases definida no ClickUp.
 
+## [Unreleased] — Fase 6: CopilotKit Avançado, Generative UI Rica & CoAgents
+
+### Adicionado
+- **`6.1` Generative UI Rica no Chat com "Fixar no Dashboard":**
+  - `src/lib/generative-ui.ts` e `src/components/copilot/generative-ui-cards.tsx` (`DatasetResultCard`, `CreatedResourceCard`, `AutomationRunCard`).
+  - Renderizadores `useRenderToolCall` (`create-dashboard`, `add-widget-to-dashboard`, `create-automation`, `run-automation`) e `useDefaultTool` para `dataset_read_*` com mini-tabela/KPI inline e botão **"Fixar no Dashboard"** em 1 clique.
+- **`6.2` CoAgents no Chat (Execução de Workflows Inline):**
+  - Tool global `run-automation` em `src/mastra/tools/studio-builder-tools.ts` integrada ao `executeAutomationWorkflow` com persistência em `automation_runs` e `audit_logs`.
+  - Stepper de progresso etapa a etapa (`succeeded`/`failed`/`running`/`skipped`) renderizado diretamente dentro do chat.
+- **`6.3` Sugestões Contextuais, Navegação Guiada e Copiloto Global:**
+  - `src/components/copilot/global-copilot-shell.tsx` montado no `WorkspaceHeader`, garantindo `CopilotSidebar` única e persistente em todas as rotas autenticadas.
+  - `useCopilotChatSuggestions` dinâmicas por módulo (zero tokens extras) + ação `navigateTo` integrada ao Next.js App Router.
+- **`6.4` Importador OpenAPI 3.0 em Lote & Auto-Semântica nos DataSets:**
+  - `src/lib/openapi-parser.ts` + `POST /api/connections/import-openapi` + painel **OpenAPI** no `/api-studio` (converte `{id}` → `{{id}}` e separa `GET` Read vs `POST/PUT/PATCH/DELETE` Write com HITL).
+  - `src/server/datasets/semantic-suggester.ts` + `POST /api/datasets/[id]/suggest-semantics` + botão **"Preencher Camada Semântica com IA"** no `/datasets` (com fallback heurístico determinístico PT-BR).
+  - Suíte unitária `tests/unit/phase6-copilot-advanced.test.ts` (36/36 testes passando).
+
 ## [Unreleased] — Fase 0: Fundação, Arquitetura & Setup
 
 ### Adicionado

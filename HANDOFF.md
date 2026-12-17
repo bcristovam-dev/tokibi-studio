@@ -21,6 +21,8 @@
 | `Fase 3` | Construtor de Dashboards com Generative UI (CopilotKit + AG-UI + Widgets) | Concluído (`/dashboards`, `/api/dashboards/*`, KPI/Bar/Line/Pie/Table + `useCopilotAction`) | **Pendente atualizar no ClickUp** |
 | `Fase 4` | Ferramenta Interna, HITL com Cards Editáveis e Auditoria Imutável | Concluído (`/audit`, `/api/hitl/execute`, `/api/audit`, `ApprovalCard` em Tabelas e Chat HITL) | **Pendente atualizar no ClickUp** |
 | `Fase 5` | Automações Multi-Etapas (Workflows, CoAgents SSE, Cron/Webhook & Chaos AIMock) | Concluído (`/automations`, `/api/automations/*`, `/api/webhooks/[id]`, `runner.ts` + testes Chaos) | **Pendente atualizar no ClickUp** |
+| `Fase 6` | CopilotKit Avançado, Generative UI Rica, CoAgents no Chat, OpenAPI 3.0 & Auto-Semântica | Concluído (`GlobalCopilotShell`, `useRenderToolCall`, `useDefaultTool`, `run-automation`, `navigateTo`, OpenAPI import, Auto-Semântica + 36/36 testes verdes) | **Standby (criar no ClickUp via `docs/roadmap-v2-clickup.md`)** |
+| `Fase 7` | Multi-Provider LLM (Gemini/Claude/Ollama), Memória Postgres, Dashboard Pro & Dark Mode | Mapeado em `docs/roadmap-v2-clickup.md` (4 cards, 12 sub-tarefas) | **Standby (criar no ClickUp)** |
 
 ---
 
@@ -78,4 +80,7 @@ A cota diária do MCP do ClickUp (`100/100`) foi atingida em 2026-12-17. Assim q
 5. Atualizar os cards da **Fase 2 (DataSets, Camada Semântica, Cache TTL e Dynamic Tool Registry)** para **Em Revisão / Concluído**.
 6. Atualizar os cards da **Fase 3 (Construtor de Dashboards, Widgets e Generative UI com AG-UI)** para **Em Revisão / Concluído**.
 7. Atualizar os cards da **Fase 4 (HITL com Cards Editáveis, Ações nas Tabelas e Auditoria Imutável)** para **Em Revisão / Concluído**.
-8. Atualizar os cards da **Fase 5 (Automações Multi-Etapas, CoAgents SSE, Cron/Webhook e Chaos Testing com AIMock)** para **Em Revisão / Concluído** (Roadmap 100% entregue!).
+8. Atualizar os cards da **Fase 5 (Automações Multi-Etapas, CoAgents SSE, Cron/Webhook e Chaos Testing com AIMock)** para **Concluído**.
+9. Criar as listas da **V2** no espaço `Tokibi Studio` (`901314692547`) conforme [`docs/roadmap-v2-clickup.md`](./docs/roadmap-v2-clickup.md):
+   - **Fase 6 — CopilotKit Avançado, Generative UI Rica & CoAgents** (4 cards, 12 sub-tarefas — **já implementada, marcar como Concluído**).
+   - **Fase 7 — Multi-Provedor LLM, Memória Persistente & Experiência Pro** (4 cards, 12 sub-tarefas — próxima etapa).
