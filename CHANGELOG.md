@@ -86,3 +86,15 @@ Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguin
 - **Central de Operações HITL & Auditoria (`/audit`):**
   - `src/app/audit/page.tsx` + `src/components/audit/audit-console-client.tsx` com executor HITL, criador rápido de conexão POST demo e visualização filtrável dos `audit_logs` com snapshot redigido expansível.
   - Suíte unitária em `tests/unit/phase4-hitl-audit.test.ts`.
+
+## [Unreleased] — Fase 5: Automações Multi-Etapas, CoAgents & Chaos Testing
+
+### Adicionado
+- **Motor de Workflows Multi-Etapas (`src/mastra/workflows/runner.ts` e `automation.service.ts`):**
+  - Encadeamento de etapas `dataset_read`, `condition`, `api_call` (via Proxy Anti-SSRF + Cofre) e `llm_transform` (compatível com AIMock/OpenAI) com persistência de execuções em `automation_runs` e registro em `audit_logs`.
+  - Suporte a gatilhos `manual`, `cron` (validação 5 campos) e `webhook` (segredo armazenado via hash SHA-256 com verificação em tempo constante `timingSafeEqual`).
+- **Rotas SSE & Webhooks:**
+  - `/api/automations`, `/api/automations/[id]`, `/api/automations/[id]/run` (Server-Sent Events com progresso em tempo real por etapa) e `/api/webhooks/[id]`.
+- **Interface de Automações & Painel CoAgents (`/automations`):**
+  - `src/app/automations/page.tsx` + `src/components/automations/automations-client.tsx` com construtor visual de etapas, progresso em tempo real estilo CoAgents e histórico de execuções.
+  - Suíte de integração + Chaos Testing com AIMock em `tests/integration/phase5-automations-chaos.test.ts`.

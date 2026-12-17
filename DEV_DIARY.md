@@ -32,8 +32,17 @@ Registro cronológico de decisões técnicas, aprendizados, obstáculos encontra
 - **Cota MCP do ClickUp:** atingimos o limite diário de `100/100` chamadas após criar toda a trilha do projeto; sincronização do `0.3.1` e `0.4` ficou agendada no `HANDOFF.md` para amanhã.
 
 ### Próximos Passos
-- Sincronizar cards `0.3.1`, `0.4`, `0.5`, `Fase 1`, `Fase 2`, `Fase 3` e `Fase 4` no ClickUp assim que a cota diária do MCP renovar.
-- Iniciar a **Fase 5 — Automações Multi-Etapas (Mastra Workflows + CoAgents em tempo real, Cron/Webhook e Suíte E2E/Chaos Testing com AIMock)**.
+- Sincronizar cards `0.3.1`, `0.4`, `0.5`, `Fase 1`, `Fase 2`, `Fase 3`, `Fase 4` e `Fase 5` no ClickUp assim que a cota diária do MCP renovar.
+- Revisão final e merge da branch `bcristovam-dev` → `main` após testes manuais completos.
+
+---
+
+## 2026-12-17 — Fase 5: Automações Multi-Etapas, CoAgents SSE & Chaos Testing
+
+### O que fizemos
+- Implementamos o motor de workflows multi-etapas (`src/mastra/workflows/runner.ts`), o serviço `automation.service.ts` (validação cron + webhooks SHA-256), o endpoint SSE `/api/automations/[id]/run` e o receptor `/api/webhooks/[id]`.
+- Entregamos a tela `/automations` com construtor de etapas, painel de progresso em tempo real (CoAgents Stream) e histórico de execuções (`automation_runs`).
+- Validamos toda a plataforma com a suíte de testes de integração + Chaos Testing via AIMock (`tests/integration/phase5-automations-chaos.test.ts`).
 
 ---
 

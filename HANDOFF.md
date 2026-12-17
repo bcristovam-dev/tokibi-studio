@@ -20,6 +20,7 @@
 | `Fase 2` | DataSets Tabulares, Camada Semântica, Cache TTL e Dynamic Tool Registry | Concluído (`/datasets`, `/api/datasets/*`, `/api/tools/registry`, Mastra Dynamic Tools Read vs. Write) | **Pendente atualizar no ClickUp** |
 | `Fase 3` | Construtor de Dashboards com Generative UI (CopilotKit + AG-UI + Widgets) | Concluído (`/dashboards`, `/api/dashboards/*`, KPI/Bar/Line/Pie/Table + `useCopilotAction`) | **Pendente atualizar no ClickUp** |
 | `Fase 4` | Ferramenta Interna, HITL com Cards Editáveis e Auditoria Imutável | Concluído (`/audit`, `/api/hitl/execute`, `/api/audit`, `ApprovalCard` em Tabelas e Chat HITL) | **Pendente atualizar no ClickUp** |
+| `Fase 5` | Automações Multi-Etapas (Workflows, CoAgents SSE, Cron/Webhook & Chaos AIMock) | Concluído (`/automations`, `/api/automations/*`, `/api/webhooks/[id]`, `runner.ts` + testes Chaos) | **Pendente atualizar no ClickUp** |
 
 ---
 
@@ -77,3 +78,4 @@ A cota diária do MCP do ClickUp (`100/100`) foi atingida em 2026-12-17. Assim q
 5. Atualizar os cards da **Fase 2 (DataSets, Camada Semântica, Cache TTL e Dynamic Tool Registry)** para **Em Revisão / Concluído**.
 6. Atualizar os cards da **Fase 3 (Construtor de Dashboards, Widgets e Generative UI com AG-UI)** para **Em Revisão / Concluído**.
 7. Atualizar os cards da **Fase 4 (HITL com Cards Editáveis, Ações nas Tabelas e Auditoria Imutável)** para **Em Revisão / Concluído**.
+8. Atualizar os cards da **Fase 5 (Automações Multi-Etapas, CoAgents SSE, Cron/Webhook e Chaos Testing com AIMock)** para **Em Revisão / Concluído** (Roadmap 100% entregue!).

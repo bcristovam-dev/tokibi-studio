@@ -45,8 +45,8 @@ const modules = [
     title: "Automações Multi-Etapas",
     description: "Workflows Mastra com CoAgents em tempo real, cron, webhooks e testes AIMock.",
     icon: Workflow,
-    phase: "Fase 5",
-    href: null,
+    phase: "Fase 5 — Ativo",
+    href: "/automations",
   },
 ];
 
