@@ -1,13 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpDown, Search, Zap } from "lucide-react";
+import { ArrowUpDown, Download, Search, Zap } from "lucide-react";
 import {
   ApprovalCard,
   type WriteConnectionSummary,
 } from "@/components/hitl/approval-card";
 import { Button } from "@/components/ui/button";
 import type { DataRow } from "@/lib/dashboard-analytics";
+import { buildCsvFromRows } from "@/lib/workspace-vars";
 import type { WidgetConfig } from "@/types/database";
 
 interface DataTableWidgetProps {
@@ -71,6 +72,17 @@ export function DataTableWidget({ rows, config, writeConnections = [] }: DataTab
   const activeWriteConn =
     writeConnections.find((c) => c.id === selectedConnectionId) ?? writeConnections[0] ?? null;
 
+  function handleExportCsv() {
+    const csv = buildCsvFromRows(displayedRows, columns);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `tokibi-tabela-${Date.now()}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -84,6 +96,17 @@ export function DataTableWidget({ rows, config, writeConnections = [] }: DataTab
             className="h-8 w-full rounded-md border border-border bg-background pr-3 pl-8 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="h-8 px-2.5 text-xs"
+          title="Exportar linhas filtradas para CSV (Excel UTF-8)"
+          onClick={handleExportCsv}
+        >
+          <Download className="h-3.5 w-3.5" />
+          CSV
+        </Button>
         {writeConnections.length > 0 ? (
           <select
             value={activeWriteConn?.id ?? ""}

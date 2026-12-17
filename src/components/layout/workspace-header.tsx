@@ -11,11 +11,13 @@ import {
   LayoutDashboard,
   LogOut,
   Plus,
+  Settings,
   ShieldCheck,
   User as UserIcon,
   Workflow,
 } from "lucide-react";
 import { GlobalCopilotShell } from "@/components/copilot/global-copilot-shell";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -42,6 +44,7 @@ const NAV_ITEMS = [
   { href: "/dashboards", label: "Dashboards", icon: LayoutDashboard },
   { href: "/audit", label: "HITL & Auditoria", icon: Activity },
   { href: "/automations", label: "Automações", icon: Workflow },
+  { href: "/settings", label: "Configurações", icon: Settings },
 ];
 
 export function WorkspaceHeader({ user, activeWorkspace, workspaces }: WorkspaceHeaderProps) {
@@ -147,6 +150,7 @@ export function WorkspaceHeader({ user, activeWorkspace, workspaces }: Workspace
             <UserIcon className="h-3.5 w-3.5" />
             {user.name} ({user.email})
           </span>
+          <ThemeToggle />
           <Button
             type="button"
             size="sm"

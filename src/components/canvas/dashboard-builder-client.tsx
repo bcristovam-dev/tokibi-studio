@@ -480,6 +480,46 @@ export function DashboardBuilderClient({
     });
   }
 
+  async function handleReorderWidgets(sourceWidgetId: string, targetWidgetId: string) {
+    if (!activeDashboardId || sourceWidgetId === targetWidgetId) return;
+    const fromIdx = widgets.findIndex((w) => w.id === sourceWidgetId);
+    const toIdx = widgets.findIndex((w) => w.id === targetWidgetId);
+    if (fromIdx < 0 || toIdx < 0) return;
+
+    const reordered = [...widgets];
+    const [moved] = reordered.splice(fromIdx, 1);
+    if (!moved) return;
+    reordered.splice(toIdx, 0, moved);
+
+    const updated = reordered.map((w, idx) => ({
+      ...w,
+      position: { ...w.position, y: idx },
+    }));
+    setWidgets(updated);
+
+    await Promise.all(
+      updated.map((w) =>
+        fetch(`/api/dashboards/${activeDashboardId}/widgets/${w.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ position: w.position }),
+        }),
+      ),
+    );
+  }
+
+  function handleCrossFilter(column: string, value: string) {
+    setGlobalFilter((prev) => {
+      if (
+        prev.column?.toLowerCase() === column.toLowerCase() &&
+        prev.value?.toLowerCase() === value.toLowerCase()
+      ) {
+        return { search: prev.search, column: "", value: "" };
+      }
+      return { ...prev, column, value };
+    });
+  }
+
   async function handleDeleteWidget(widgetId: string) {
     if (!activeDashboardId) return;
     setWidgets((prev) => prev.filter((w) => w.id !== widgetId));
@@ -824,6 +864,9 @@ export function DashboardBuilderClient({
                 rows={filteredRows}
                 datasetName={dsName}
                 writeConnections={writeConnections}
+                activeFilterValue={globalFilter.value}
+                onCrossFilter={handleCrossFilter}
+                onReorderDrop={(src, dst) => void handleReorderWidgets(src, dst)}
                 onResize={(w) => void handleResizeWidget(w)}
                 onDelete={(id) => void handleDeleteWidget(id)}
               />

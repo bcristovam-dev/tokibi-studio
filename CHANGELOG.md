@@ -2,6 +2,21 @@
 
 Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguindo a estrutura de fases definida no ClickUp.
 
+## [Unreleased] — Fase 7: Multi-Provedor LLM, Memória Persistente & Experiência Pro
+
+### Adicionado
+- **`7.1` Seletor Multi-Provedor LLM & Tela `/settings`:**
+  - `@ai-sdk/google` integrado em `src/mastra/model.ts` com roteamento dinâmico (`auto`, `gemini`, `chatgpt_oauth`, `openai`, `openrouter`, `aimock`).
+  - Persistência cifrada em **AES-256-GCM** na coluna `workspaces.settings` (`src/server/services/settings.service.ts`), rotas `/api/settings` e `/api/settings/test-llm` e tela `/settings` (`SettingsClient`).
+- **`7.2` Memória Persistente do Mastra no PostgreSQL:**
+  - `@mastra/pg` (`PostgresStore` com schema isolado `mastra`) configurado em `src/mastra/index.ts`, com isolamento `ws:<workspaceId>:user:<userId>` em `/api/copilotkit`.
+- **`7.3` Dashboards Pro (Cross-Filtering, Drag-and-Drop & Exportação CSV):**
+  - Cross-filtering clicável em `BarChartWidget` e `PieChartWidget`, reordenação Drag-and-Drop de widgets persistida via `PATCH /api/dashboards/[id]/widgets/[widgetId]`, e exportação CSV UTF-8 com BOM (`src/lib/workspace-vars.ts`) na `DataTableWidget` e no preview de DataSets.
+- **`7.4` Dark Mode & Variáveis de Ambiente por Workspace:**
+  - `ThemeToggle` no `WorkspaceHeader` com persistência em `localStorage` e script anti-flicker em `src/app/layout.tsx`.
+  - Editor de variáveis `{{CHAVE}}` em `/settings` com interpolação automática em URLs, headers e query params no Proxy Anti-SSRF (`/api/proxy`).
+  - Suíte unitária `tests/unit/phase7-pro-features.test.ts` (39/39 testes passando).
+
 ## [Unreleased] — Fase 6: CopilotKit Avançado, Generative UI Rica & CoAgents
 
 ### Adicionado

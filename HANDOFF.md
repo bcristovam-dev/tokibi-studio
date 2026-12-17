@@ -22,7 +22,7 @@
 | `Fase 4` | Ferramenta Interna, HITL com Cards Editáveis e Auditoria Imutável | Concluído (`/audit`, `/api/hitl/execute`, `/api/audit`, `ApprovalCard` em Tabelas e Chat HITL) | **Pendente atualizar no ClickUp** |
 | `Fase 5` | Automações Multi-Etapas (Workflows, CoAgents SSE, Cron/Webhook & Chaos AIMock) | Concluído (`/automations`, `/api/automations/*`, `/api/webhooks/[id]`, `runner.ts` + testes Chaos) | **Pendente atualizar no ClickUp** |
 | `Fase 6` | CopilotKit Avançado, Generative UI Rica, CoAgents no Chat, OpenAPI 3.0 & Auto-Semântica | Concluído (`GlobalCopilotShell`, `useRenderToolCall`, `useDefaultTool`, `run-automation`, `navigateTo`, OpenAPI import, Auto-Semântica + 36/36 testes verdes) | **Standby (criar no ClickUp via `docs/roadmap-v2-clickup.md`)** |
-| `Fase 7` | Multi-Provider LLM (Gemini/Claude/Ollama), Memória Postgres, Dashboard Pro & Dark Mode | Mapeado em `docs/roadmap-v2-clickup.md` (4 cards, 12 sub-tarefas) | **Standby (criar no ClickUp)** |
+| `Fase 7` | Multi-Provider LLM (Gemini/OpenAI/OpenRouter/AIMock), Memória Postgres (`@mastra/pg`), Dashboard Pro (Cross-Filter/DnD/CSV), Dark Mode & Env Vars | Concluído (`/settings`, `/api/settings/*`, `@ai-sdk/google`, `@mastra/pg`, Cross-Filter, DnD, CSV, Dark Mode + 39/39 testes verdes) | **Standby (criar no ClickUp via `docs/roadmap-v2-clickup.md`)** |
 
 ---
 
@@ -83,4 +83,4 @@ A cota diária do MCP do ClickUp (`100/100`) foi atingida em 2026-12-17. Assim q
 8. Atualizar os cards da **Fase 5 (Automações Multi-Etapas, CoAgents SSE, Cron/Webhook e Chaos Testing com AIMock)** para **Concluído**.
 9. Criar as listas da **V2** no espaço `Tokibi Studio` (`901314692547`) conforme [`docs/roadmap-v2-clickup.md`](./docs/roadmap-v2-clickup.md):
    - **Fase 6 — CopilotKit Avançado, Generative UI Rica & CoAgents** (4 cards, 12 sub-tarefas — **já implementada, marcar como Concluído**).
-   - **Fase 7 — Multi-Provedor LLM, Memória Persistente & Experiência Pro** (4 cards, 12 sub-tarefas — próxima etapa).
+   - **Fase 7 — Multi-Provedor LLM, Memória Persistente & Experiência Pro** (4 cards, 12 sub-tarefas — **já implementada, marcar como Concluído**).

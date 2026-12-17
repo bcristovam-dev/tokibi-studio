@@ -1,6 +1,6 @@
 "use client";
 
-import { Maximize2, Trash2 } from "lucide-react";
+import { GripVertical, Maximize2, Trash2 } from "lucide-react";
 import type { WriteConnectionSummary } from "@/components/hitl/approval-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,9 @@ interface WidgetRendererProps {
   rows: DataRow[];
   datasetName?: string;
   writeConnections?: WriteConnectionSummary[];
+  activeFilterValue?: string;
+  onCrossFilter?: (column: string, value: string) => void;
+  onReorderDrop?: (sourceWidgetId: string, targetWidgetId: string) => void;
   onResize: (widget: DashboardWidgetItem) => void;
   onDelete: (widgetId: string) => void;
 }
@@ -43,6 +46,9 @@ export function WidgetRenderer({
   rows,
   datasetName,
   writeConnections = [],
+  activeFilterValue,
+  onCrossFilter,
+  onReorderDrop,
   onResize,
   onDelete,
 }: WidgetRendererProps) {
@@ -55,20 +61,46 @@ export function WidgetRenderer({
         : "lg:col-span-4");
 
   return (
-    <Card className={`col-span-12 ${spanClass}`}>
+    <Card
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", widget.id);
+        e.dataTransfer.effectAllowed = "move";
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        const sourceId = e.dataTransfer.getData("text/plain");
+        if (sourceId && sourceId !== widget.id) {
+          onReorderDrop?.(sourceId, widget.id);
+        }
+      }}
+      className={`col-span-12 transition-shadow hover:shadow-md ${spanClass}`}
+    >
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-2">
-          <div className="flex flex-col gap-1">
-            <CardTitle className="text-sm">{widget.title}</CardTitle>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant="outline" className="text-[10px]">
-                {widget.widgetType}
-              </Badge>
-              {datasetName ? (
-                <Badge variant="secondary" className="text-[10px]">
-                  {datasetName}
+          <div className="flex items-start gap-1.5">
+            <span
+              title="Arraste para reordenar este widget"
+              className="mt-0.5 cursor-grab text-muted-foreground hover:text-foreground active:cursor-grabbing"
+            >
+              <GripVertical className="h-4 w-4" />
+            </span>
+            <div className="flex flex-col gap-1">
+              <CardTitle className="text-sm">{widget.title}</CardTitle>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Badge variant="outline" className="text-[10px]">
+                  {widget.widgetType}
                 </Badge>
-              ) : null}
+                {datasetName ? (
+                  <Badge variant="secondary" className="text-[10px]">
+                    {datasetName}
+                  </Badge>
+                ) : null}
+              </div>
             </div>
           </div>
 
@@ -99,11 +131,21 @@ export function WidgetRenderer({
         {widget.widgetType === "kpi" ? (
           <KpiCardWidget rows={rows} config={widget.config} />
         ) : widget.widgetType === "bar_chart" ? (
-          <BarChartWidget rows={rows} config={widget.config} />
+          <BarChartWidget
+            rows={rows}
+            config={widget.config}
+            activeFilterValue={activeFilterValue}
+            onCrossFilter={onCrossFilter}
+          />
         ) : widget.widgetType === "line_chart" ? (
           <LineChartWidget rows={rows} config={widget.config} />
         ) : widget.widgetType === "pie_chart" ? (
-          <PieChartWidget rows={rows} config={widget.config} />
+          <PieChartWidget
+            rows={rows}
+            config={widget.config}
+            activeFilterValue={activeFilterValue}
+            onCrossFilter={onCrossFilter}
+          />
         ) : (
           <DataTableWidget
             rows={rows}

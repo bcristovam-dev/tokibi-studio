@@ -1,5 +1,25 @@
+export type WorkspaceLlmProvider =
+  | "auto"
+  | "chatgpt_oauth"
+  | "gemini"
+  | "openai"
+  | "openrouter"
+  | "aimock";
+
+export interface EncryptedSecretBlob {
+  encryptedData: string;
+  iv: string;
+  authTag: string;
+  hint?: string;
+}
+
 export interface WorkspaceSettings {
   defaultLlmModel?: string;
+  llmProvider?: WorkspaceLlmProvider;
+  llmModel?: string;
+  llmBaseUrl?: string;
+  llmEncryptedApiKey?: EncryptedSecretBlob | null;
+  envVars?: Record<string, string>;
   timezone?: string;
   maxProxyTimeoutMs?: number;
 }

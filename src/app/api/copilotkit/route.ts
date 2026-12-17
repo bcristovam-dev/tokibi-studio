@@ -10,6 +10,7 @@ import { mastra } from "@/mastra";
 import { REQUEST_CONTEXT_KEYS } from "@/mastra/model";
 import { resolveActiveChatGPTModel } from "@/server/llm/chatgpt-models";
 import { extractChatGPTSessionId, getChatGPTConnection } from "@/server/llm/chatgpt-session";
+import { getWorkspaceLlmRuntimeConfig } from "@/server/services/settings.service";
 import { getAuthSession } from "@/server/services/workspace.service";
 
 export const runtime = "nodejs";
@@ -52,13 +53,29 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const resourceId = session?.activeWorkspace.id ?? "public-info";
+  const resourceId = session
+    ? `ws:${session.activeWorkspace.id}:user:${session.user.id}`
+    : "public-info";
   const requestContext = new RequestContext();
 
   if (session) {
     requestContext.set(REQUEST_CONTEXT_KEYS.userId, session.user.id);
     requestContext.set(REQUEST_CONTEXT_KEYS.activeWorkspaceId, session.activeWorkspace.id);
     requestContext.set(REQUEST_CONTEXT_KEYS.activeWorkspaceSlug, session.activeWorkspace.slug);
+
+    const llmConfig = await getWorkspaceLlmRuntimeConfig(session.activeWorkspace.id).catch(
+      () => null,
+    );
+    if (llmConfig) {
+      requestContext.set(REQUEST_CONTEXT_KEYS.llmProvider, llmConfig.provider);
+      requestContext.set(REQUEST_CONTEXT_KEYS.llmModel, llmConfig.model);
+      if (llmConfig.apiKey) {
+        requestContext.set(REQUEST_CONTEXT_KEYS.llmApiKey, llmConfig.apiKey);
+      }
+      if (llmConfig.baseUrl) {
+        requestContext.set(REQUEST_CONTEXT_KEYS.llmBaseUrl, llmConfig.baseUrl);
+      }
+    }
   }
 
   const chatgptSessionId = extractChatGPTSessionId(req);

@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
+import { interpolateWorkspaceVars } from "@/lib/workspace-vars";
 import { detectTabularPaths, inferJsonSchema } from "@/server/datasets/schema-inference";
 import { executeSafeProxyRequest } from "@/server/proxy/http-client";
 import { saveInferredResponseSchema } from "@/server/services/api-connection.service";
 import { resolveWorkspaceCredentialForProxy } from "@/server/services/credential.service";
+import { getWorkspaceEnvVars } from "@/server/services/settings.service";
 import { requireAuthSession } from "@/server/services/workspace.service";
 
 export const runtime = "nodejs";
@@ -39,18 +41,31 @@ export async function POST(request: Request) {
       );
     }
 
-    const authInjection = parsed.data.credentialId
-      ? await resolveWorkspaceCredentialForProxy(
-          session.activeWorkspace.id,
-          parsed.data.credentialId,
-        )
-      : undefined;
+    const [authInjection, envVars] = await Promise.all([
+      parsed.data.credentialId
+        ? resolveWorkspaceCredentialForProxy(
+            session.activeWorkspace.id,
+            parsed.data.credentialId,
+          )
+        : Promise.resolve(undefined),
+      getWorkspaceEnvVars(session.activeWorkspace.id).catch(() => ({})),
+    ]);
+
+    const resolvedUrl = interpolateWorkspaceVars(parsed.data.url, envVars);
+    const resolvedHeaders = parsed.data.headers?.map((h) => ({
+      ...h,
+      value: interpolateWorkspaceVars(h.value, envVars),
+    }));
+    const resolvedQueryParams = parsed.data.queryParams?.map((q) => ({
+      ...q,
+      value: interpolateWorkspaceVars(q.value, envVars),
+    }));
 
     const result = await executeSafeProxyRequest({
       method: parsed.data.method,
-      url: parsed.data.url,
-      headers: parsed.data.headers,
-      queryParams: parsed.data.queryParams,
+      url: resolvedUrl,
+      headers: resolvedHeaders,
+      queryParams: resolvedQueryParams,
       body: parsed.data.body,
       timeoutMs: parsed.data.timeoutMs,
       authInjection,
