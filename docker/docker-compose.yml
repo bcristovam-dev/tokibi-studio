@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tokibi-studio-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tokibi
+      POSTGRES_PASSWORD: tokibi_dev_password
+      POSTGRES_DB: tokibi_studio
+    ports:
+      - "5433:5432"
+    volumes:
+      - tokibi_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tokibi -d tokibi_studio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  tokibi_postgres_data:

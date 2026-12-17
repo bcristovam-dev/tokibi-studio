@@ -1,0 +1,33 @@
+# Diário de Desenvolvimento (DEV_DIARY) — Tokibi Studio
+
+Registro cronológico de decisões técnicas, aprendizados, obstáculos encontrados e soluções aplicadas durante o desenvolvimento.
+
+---
+
+## 2026-12-17 — Fundação (Fase 0: Cards `0.1`, `0.2`, `0.3`, `0.3.1` e `0.4`)
+
+### O que fizemos
+1. **Arquitetura & DER (`0.1`):**
+   - Consolidamos a arquitetura modular fullstack em TypeScript e validamos o **Drizzle ORM** como ORM oficial (schema TS nativo, `jsonb().$type<T>()`, integração direta com Zod).
+   - Modelamos as 9 entidades principais (`users`, `workspaces`, `api_connections`, `api_credentials`, `datasets`, `dashboards`, `widgets`, `automations`, `audit_logs`) + 2 tabelas de suporte (`workspace_members` e `automation_runs`).
+2. **Setup Base & Banco (`0.2`):**
+   - Inicializamos Next.js 16.5.3 + Tailwind v4 + shadcn/ui + ESLint 9 + Prettier + Drizzle ORM com `npm`.
+   - Subimos o PostgreSQL 16 via Docker Desktop (`docker/docker-compose.yml`, porta `5433`), aplicamos a migration inicial e rodamos o seed idempotente.
+   - Validamos `/` (`HTTP 200`) e `/api/health` (`database: connected`).
+3. **CopilotKit + Mastra + AG-UI (`0.3`):**
+   - Integramos `@mastra/core@1.90.0` + `@ag-ui/mastra@2.1.1` + `@copilotkit/runtime@1.93.0`.
+   - Validamos o handshake AG-UI `POST /api/copilotkit` (`{"method":"info"}`) confirmando `tokibiAssistant`, SSE streaming, tools e `humanInTheLoop` ativos.
+4. **OAuth2 ChatGPT por Assinatura (`0.3.1`):**
+   - Alinhamos a preferência de usar a conta ChatGPT via autorização no navegador, seguindo o padrão oficial **OpenAI Dynamic Agent Client OAuth2 + PKCE** (`dynamic_agent_client`, `chatgpt.tokens.use.direct`, `127.0.0.1`) já utilizado no `tokibi-agents`.
+   - Implementamos armazenamento local cifrado com AES-256-GCM (`TOKIBI_VAULT_KEY`), catálogo dinâmico de modelos, injeção no `RequestContext` do Mastra (Responses API com `store: false`) e barra de conexão na UI.
+5. **AIMock & Chaos Testing (`0.4`):**
+   - Instalamos `@copilotkit/aimock` + `vitest`, criamos `tests/aimock/scenarios.ts` e `tests/aimock/server.ts` (`npm run aimock`) e validamos 6 testes automatizados em `tests/integration/aimock.test.ts` (saudação, tool call `getWorkspaceSummaryTool`, simulação HITL, `nextRequestError(500)`, fixture `429` e `setChaos({ dropRate: 1.0 })`).
+
+### Obstáculos e Soluções
+- **ESLint 9 + `eslint-config-next@16`:** `FlatCompat` gerou erro de referência circular; resolvido importando diretamente `nextVitals` e `nextTs` no formato flat config nativo.
+- **Regra React 19 (`react-hooks/set-state-in-effect`):** `setState` síncrono dentro de `useEffect` no `ChatGPTConnectBar` foi refatorado para dentro do callback assíncrono de carregamento.
+- **Cota MCP do ClickUp:** atingimos o limite diário de `100/100` chamadas após criar toda a trilha do projeto; sincronização do `0.3.1` e `0.4` ficou agendada no `HANDOFF.md` para amanhã.
+
+### Próximos Passos
+- Sincronizar cards `0.3.1` e `0.4` no ClickUp assim que a cota diária do MCP renovar.
+- Implementar **Card `0.5` — Autenticação e Isolamento por Workspace** para fechar a Fase 0.

@@ -1,0 +1,27 @@
+# Changelog — Tokibi Studio
+
+Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguindo a estrutura de fases definida no ClickUp.
+
+## [Unreleased] — Fase 0: Fundação, Arquitetura & Setup
+
+### Adicionado
+- **`0.1` Arquitetura e Modelagem do Banco (`docs/`):**
+  - Documentação oficial em `docs/README.md`, `docs/architecture.md`, `docs/project-structure.md` e `docs/database-schema.md`.
+  - Diagramas Mermaid de arquitetura, fluxos de dados (Proxy Anti-SSRF, DataSets/Tools, AG-UI, HITL, Workflows) e DER das 11 tabelas PostgreSQL.
+- **`0.2` Setup Next.js, PostgreSQL e Drizzle ORM:**
+  - Projeto Next.js 16 (App Router) + TypeScript strict + Tailwind CSS v4 + shadcn/ui + ESLint 9 flat config + Prettier.
+  - `docker/docker-compose.yml` com PostgreSQL 16 (porta `5433`) e healthcheck.
+  - Schema modular Drizzle em `src/db/schema/` (11 tabelas, enums, FKs, índices e checks), migration inicial SQL (`0000_charming_thaddeus_ross.sql`), seed idempotente (`src/db/seed.ts`) e endpoint `/api/health`.
+- **`0.3` Integração Base CopilotKit + Mastra (AG-UI):**
+  - Instância Mastra em `src/mastra/index.ts`, agente `tokibiAssistant` e tool real `get-workspace-summary` conectada ao PostgreSQL.
+  - Endpoint `/api/copilotkit` usando `@ag-ui/mastra` (`getLocalAgents`) e `@copilotkit/runtime` com SSE e suporte a HITL.
+  - Provider `TokibiCopilotProvider`, Shared State `TokibiSharedState` (`useCoAgent`) e `CopilotSidebar` integrados na UI.
+- **`0.3.1` Conexão OAuth2 ChatGPT (Assinatura) + Seletor de Modelos:**
+  - Fluxo oficial OpenAI Dynamic Agent Client OAuth2 + PKCE (`src/server/llm/chatgpt-session.ts`) com validação JWKS (`jose`), refresh automático e revogação.
+  - Armazenamento cifrado em AES-256-GCM (`src/server/llm/chatgpt-store.ts`) usando `TOKIBI_VAULT_KEY`.
+  - Rotas `/auth/chatgpt`, `/auth/callback` e `/api/llm/chatgpt/models` com proteção loopback `127.0.0.1`.
+  - Injeção dinâmica do token OAuth e modelo no `RequestContext` do Mastra (`/api/copilotkit` → Responses API com `store: false`) e componente `ChatGPTConnectBar` na home.
+- **`0.4` Setup do AIMock para Desenvolvimento Local e Testes:**
+  - `@copilotkit/aimock` (`1.59.2`) e `vitest` (`5.1.2`) configurados com `vitest.config.ts`.
+  - Cenários determinísticos e de Chaos Testing em `tests/aimock/scenarios.ts` (saudação, `getWorkspaceSummaryTool`, HITL, Dashboard/KPI, `__chaos_500__`, `__chaos_429__`).
+  - Servidor offline executável via `npm run aimock` (`tests/aimock/server.ts`, porta padrão `4010`) e suíte automatizada em `tests/integration/aimock.test.ts` (6 testes passando via `npm test`).

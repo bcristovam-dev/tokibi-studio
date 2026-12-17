@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --color-background: var(--tokibi-bg);
+  --color-foreground: var(--tokibi-fg);
+  --color-card: var(--tokibi-card);
+  --color-card-foreground: var(--tokibi-card-fg);
+  --color-primary: var(--tokibi-primary);
+  --color-primary-foreground: var(--tokibi-primary-fg);
+  --color-secondary: var(--tokibi-secondary);
+  --color-secondary-foreground: var(--tokibi-secondary-fg);
+  --color-muted: var(--tokibi-muted);
+  --color-muted-foreground: var(--tokibi-muted-fg);
+  --color-accent: var(--tokibi-accent);
+  --color-accent-foreground: var(--tokibi-accent-fg);
+  --color-destructive: var(--tokibi-destructive);
+  --color-border: var(--tokibi-border);
+  --color-input: var(--tokibi-input);
+  --color-ring: var(--tokibi-ring);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+}
+
+:root {
+  --tokibi-bg: #fafafa;
+  --tokibi-fg: #0f172a;
+  --tokibi-card: #ffffff;
+  --tokibi-card-fg: #0f172a;
+  --tokibi-primary: #18181b;
+  --tokibi-primary-fg: #fafafa;
+  --tokibi-secondary: #f1f5f9;
+  --tokibi-secondary-fg: #1e293b;
+  --tokibi-muted: #f4f4f5;
+  --tokibi-muted-fg: #64748b;
+  --tokibi-accent: #eef2ff;
+  --tokibi-accent-fg: #312e81;
+  --tokibi-destructive: #dc2626;
+  --tokibi-border: #e2e8f0;
+  --tokibi-input: #cbd5e1;
+  --tokibi-ring: #6366f1;
+}
+
+.dark {
+  --tokibi-bg: #09090b;
+  --tokibi-fg: #f8fafc;
+  --tokibi-card: #111113;
+  --tokibi-card-fg: #f8fafc;
+  --tokibi-primary: #f8fafc;
+  --tokibi-primary-fg: #09090b;
+  --tokibi-secondary: #1e293b;
+  --tokibi-secondary-fg: #f8fafc;
+  --tokibi-muted: #18181b;
+  --tokibi-muted-fg: #94a3b8;
+  --tokibi-accent: #1e1b4b;
+  --tokibi-accent-fg: #e0e7ff;
+  --tokibi-destructive: #ef4444;
+  --tokibi-border: #27272a;
+  --tokibi-input: #3f3f46;
+  --tokibi-ring: #818cf8;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
