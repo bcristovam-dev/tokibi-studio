@@ -11,10 +11,13 @@ export const authTypeEnum = pgEnum("auth_type", [
   "oauth2_client_credentials",
   "custom_headers",
 ]);
+export type AuthType = (typeof authTypeEnum.enumValues)[number];
 
 export const httpMethodEnum = pgEnum("http_method", ["GET", "POST", "PUT", "PATCH", "DELETE"]);
+export type HttpMethod = (typeof httpMethodEnum.enumValues)[number];
 
 export const accessModeEnum = pgEnum("access_mode", ["read", "write"]);
+export type AccessMode = (typeof accessModeEnum.enumValues)[number];
 
 export const widgetTypeEnum = pgEnum("widget_type", [
   "kpi",

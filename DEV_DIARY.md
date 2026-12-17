@@ -32,5 +32,15 @@ Registro cronológico de decisões técnicas, aprendizados, obstáculos encontra
 - **Cota MCP do ClickUp:** atingimos o limite diário de `100/100` chamadas após criar toda a trilha do projeto; sincronização do `0.3.1` e `0.4` ficou agendada no `HANDOFF.md` para amanhã.
 
 ### Próximos Passos
-- Sincronizar cards `0.3.1`, `0.4` e `0.5` no ClickUp assim que a cota diária do MCP renovar.
-- Iniciar a **Fase 1 — API Studio, Proxy Anti-SSRF & Cofre de Credenciais AES-256-GCM**.
+- Sincronizar cards `0.3.1`, `0.4`, `0.5` e `Fase 1` no ClickUp assim que a cota diária do MCP renovar.
+- Iniciar a **Fase 2 — Camada de DataSets, Camada Semântica, Cache TTL e Dynamic Tool Registry (Mastra + Zod)**.
+
+---
+
+## 2026-12-17 — Fase 1: API Studio, Proxy Anti-SSRF & Cofre AES-256-GCM
+
+### O que fizemos
+- Implementamos o Cofre de Credenciais AES-256-GCM (`src/server/vault/crypto.ts` e `credential-resolver.ts`) e o serviço multi-tenant `credential.service.ts`.
+- Construímos o Proxy HTTP Anti-SSRF (`src/server/proxy/ssrf-guard.ts` e `http-client.ts`) com resolução DNS, bloqueio IPv4/IPv6 privados e metadata de cloud, proteção contra redirects, timeout configurável e limite de 5 MB.
+- Criamos a inferência automática de JSON Schema + detecção de caminhos tabulares (`schema-inference.ts`) e o parser `cURL` (`src/lib/curl-parser.ts`).
+- Entregamos a tela completa do **API Studio** em `/api-studio` com atalho direto na Home e validamos 15/15 testes automatizados (`npm test`).

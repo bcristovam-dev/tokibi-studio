@@ -1,9 +1,11 @@
-import { Activity, Database, LayoutDashboard, ShieldCheck, Workflow } from "lucide-react";
+import { Activity, ArrowRight, Database, LayoutDashboard, ShieldCheck, Workflow } from "lucide-react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChatGPTConnectBar } from "@/components/copilot/chatgpt-connect-bar";
 import { StudioCopilotPanel } from "@/components/copilot/studio-copilot-panel";
 import { WorkspaceHeader } from "@/components/layout/workspace-header";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAuthSession } from "@/server/services/workspace.service";
 
@@ -14,13 +16,15 @@ const modules = [
     title: "API Studio",
     description: "Cadastro e teste de APIs REST com proxy anti-SSRF e cofre AES-256-GCM.",
     icon: ShieldCheck,
-    phase: "Fase 1",
+    phase: "Fase 1 — Ativo",
+    href: "/api-studio",
   },
   {
     title: "DataSets & Tools Dinâmicas",
     description: "Camada semântica tabular, cache TTL e tools Zod separadas em leitura e escrita.",
     icon: Database,
     phase: "Fase 2",
+    href: null,
   },
   {
     title: "Dashboards Generative UI",
@@ -28,18 +32,21 @@ const modules = [
       "Canvas responsivo com KPIs, gráficos e tabelas sincronizados via CopilotKit AG-UI.",
     icon: LayoutDashboard,
     phase: "Fase 3",
+    href: null,
   },
   {
     title: "HITL & Auditoria",
     description: "Aprovação humana editável antes de ações de escrita com log append-only.",
     icon: Activity,
     phase: "Fase 4",
+    href: null,
   },
   {
     title: "Automações Multi-Etapas",
     description: "Workflows Mastra com CoAgents em tempo real, cron, webhooks e testes AIMock.",
     icon: Workflow,
     phase: "Fase 5",
+    href: null,
   },
 ];
 
@@ -93,9 +100,18 @@ export default async function HomePage() {
                 <CardDescription>{item.description}</CardDescription>
               </CardHeader>
               <CardContent>
-                <span className="text-xs text-muted-foreground">
-                  Fundação inicializada — pronto para evolução modular.
-                </span>
+                {item.href ? (
+                  <Button asChild size="sm" variant="default">
+                    <Link href={item.href}>
+                      Abrir {item.title}
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </Button>
+                ) : (
+                  <span className="text-xs text-muted-foreground">
+                    Fundação inicializada — pronto para evolução modular.
+                  </span>
+                )}
               </CardContent>
             </Card>
           );
