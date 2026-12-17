@@ -14,6 +14,10 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import {
+  ApprovalCard,
+  type WriteConnectionSummary,
+} from "@/components/hitl/approval-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -53,6 +57,7 @@ interface DashboardBuilderClientProps {
   initialWidgets: DashboardWidgetItem[];
   datasets: DatasetOptionItem[];
   initialDatasetRows: Record<string, DataRow[]>;
+  writeConnections: WriteConnectionSummary[];
 }
 
 export function DashboardBuilderClient({
@@ -62,6 +67,7 @@ export function DashboardBuilderClient({
   initialWidgets,
   datasets,
   initialDatasetRows,
+  writeConnections,
 }: DashboardBuilderClientProps) {
   const [dashboards, setDashboards] = useState<DashboardSummaryItem[]>(initialDashboards);
   const [activeDashboardId, setActiveDashboardId] = useState<string | null>(
@@ -126,6 +132,7 @@ export function DashboardBuilderClient({
       })),
       globalFilter,
       availableDatasets: datasets,
+      availableWriteConnections: writeConnections,
     },
   });
 
@@ -285,6 +292,63 @@ export function DashboardBuilderClient({
       }
       await handleDeleteWidget(match.id);
       return `Widget "${match.title}" removido do dashboard.`;
+    },
+  });
+
+  // Generative UI Action 4 (HITL): Propor ação de escrita com aprovação humana no chat
+  useCopilotAction({
+    name: "proposeWriteAction",
+    description:
+      "Propõe a execução de uma conexão de escrita (POST/PUT/PATCH/DELETE) exibindo um Card de Aprovação Humana (HITL) editável no chat.",
+    parameters: [
+      {
+        name: "connectionId",
+        type: "string",
+        description: "UUID da conexão de escrita disponível em availableWriteConnections",
+        required: true,
+      },
+      {
+        name: "payloadJson",
+        type: "string",
+        description: "Payload JSON proposto para o body da requisição",
+        required: false,
+      },
+    ],
+    renderAndWaitForResponse: ({ args, respond }) => {
+      const conn = writeConnections.find((c) => c.id === args.connectionId) ?? writeConnections[0];
+      if (!conn) {
+        return (
+          <div className="my-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive">
+            Nenhuma conexão de escrita cadastrada neste workspace.
+          </div>
+        );
+      }
+
+      let parsedPayload: unknown = conn.defaultBody ?? {};
+      if (args.payloadJson) {
+        try {
+          parsedPayload = JSON.parse(args.payloadJson);
+        } catch {
+          parsedPayload = { raw: args.payloadJson };
+        }
+      }
+
+      return (
+        <div className="my-2">
+          <ApprovalCard
+            connection={conn}
+            initialBody={parsedPayload}
+            actorType="agent"
+            onCompleted={(res) => {
+              respond?.(
+                res.decision === "rejected"
+                  ? `Ação rejeitada pelo usuário (Audit #${res.auditLog.id}).`
+                  : `Ação aprovada (${res.decision}) e executada com HTTP ${res.response?.status ?? 200} (Audit #${res.auditLog.id}).`,
+              );
+            }}
+          />
+        </div>
+      );
     },
   });
 
@@ -760,6 +824,7 @@ export function DashboardBuilderClient({
                 widget={widget}
                 rows={filteredRows}
                 datasetName={dsName}
+                writeConnections={writeConnections}
                 onResize={(w) => void handleResizeWidget(w)}
                 onDelete={(id) => void handleDeleteWidget(id)}
               />

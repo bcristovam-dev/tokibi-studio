@@ -1,13 +1,19 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpDown, Search } from "lucide-react";
+import { ArrowUpDown, Search, Zap } from "lucide-react";
+import {
+  ApprovalCard,
+  type WriteConnectionSummary,
+} from "@/components/hitl/approval-card";
+import { Button } from "@/components/ui/button";
 import type { DataRow } from "@/lib/dashboard-analytics";
 import type { WidgetConfig } from "@/types/database";
 
 interface DataTableWidgetProps {
   rows: DataRow[];
   config: WidgetConfig;
+  writeConnections?: WriteConnectionSummary[];
 }
 
 function formatCellValue(value: unknown): string {
@@ -21,10 +27,14 @@ function formatCellValue(value: unknown): string {
   return String(value);
 }
 
-export function DataTableWidget({ rows, config }: DataTableWidgetProps) {
+export function DataTableWidget({ rows, config, writeConnections = [] }: DataTableWidgetProps) {
   const [search, setSearch] = useState("");
   const [sortCol, setSortCol] = useState<string | null>(null);
   const [sortAsc, setSortAsc] = useState(true);
+  const [selectedActionRow, setSelectedActionRow] = useState<DataRow | null>(null);
+  const [selectedConnectionId, setSelectedConnectionId] = useState<string>(
+    writeConnections[0]?.id ?? "",
+  );
 
   const columns = useMemo(() => {
     if (config.columns && config.columns.length > 0) return config.columns;
@@ -58,18 +68,46 @@ export function DataTableWidget({ rows, config }: DataTableWidgetProps) {
     return <p className="py-6 text-center text-xs text-muted-foreground">Sem dados tabulares.</p>;
   }
 
+  const activeWriteConn =
+    writeConnections.find((c) => c.id === selectedConnectionId) ?? writeConnections[0] ?? null;
+
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative">
-        <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-muted-foreground" />
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Filtrar nesta tabela..."
-          className="h-8 w-full rounded-md border border-border bg-background pr-3 pl-8 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
-        />
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex-1 min-w-40">
+          <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-muted-foreground" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filtrar nesta tabela..."
+            className="h-8 w-full rounded-md border border-border bg-background pr-3 pl-8 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+        </div>
+        {writeConnections.length > 0 ? (
+          <select
+            value={activeWriteConn?.id ?? ""}
+            onChange={(e) => setSelectedConnectionId(e.target.value)}
+            title="Endpoint de escrita (HITL) acionado nos botões da tabela"
+            className="h-8 rounded-md border border-border bg-background px-2 text-xs"
+          >
+            {writeConnections.map((conn) => (
+              <option key={conn.id} value={conn.id}>
+                ⚡ {conn.method} {conn.name}
+              </option>
+            ))}
+          </select>
+        ) : null}
       </div>
+
+      {selectedActionRow && activeWriteConn ? (
+        <ApprovalCard
+          connection={activeWriteConn}
+          initialBody={selectedActionRow}
+          actorType="user"
+          onCancel={() => setSelectedActionRow(null)}
+        />
+      ) : null}
 
       <div className="max-h-72 overflow-auto rounded-md border border-border">
         <table className="w-full text-left text-xs">
@@ -93,6 +131,11 @@ export function DataTableWidget({ rows, config }: DataTableWidgetProps) {
                   </button>
                 </th>
               ))}
+              {activeWriteConn ? (
+                <th className="border-b border-border px-3 py-2 text-right font-medium">
+                  Ação HITL
+                </th>
+              ) : null}
             </tr>
           </thead>
           <tbody>
@@ -103,6 +146,20 @@ export function DataTableWidget({ rows, config }: DataTableWidgetProps) {
                     {formatCellValue(row[col])}
                   </td>
                 ))}
+                {activeWriteConn ? (
+                  <td className="px-3 py-1.5 text-right">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-7 px-2 text-[11px]"
+                      onClick={() => setSelectedActionRow(row)}
+                    >
+                      <Zap className="h-3 w-3 text-amber-600" />
+                      Executar
+                    </Button>
+                  </td>
+                ) : null}
               </tr>
             ))}
           </tbody>

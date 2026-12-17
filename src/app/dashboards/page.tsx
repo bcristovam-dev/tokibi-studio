@@ -6,6 +6,7 @@ import { WorkspaceHeader } from "@/components/layout/workspace-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { DataRow } from "@/lib/dashboard-analytics";
+import { listWorkspaceConnections } from "@/server/services/api-connection.service";
 import {
   getWorkspaceDashboard,
   listWorkspaceDashboards,
@@ -21,10 +22,24 @@ export default async function DashboardsPage() {
     redirect("/login");
   }
 
-  const [dashboardsList, datasetsList] = await Promise.all([
+  const [dashboardsList, datasetsList, connectionsList] = await Promise.all([
     listWorkspaceDashboards(session.activeWorkspace.id),
     listWorkspaceDatasets(session.activeWorkspace.id),
+    listWorkspaceConnections(session.activeWorkspace.id),
   ]);
+
+  const writeConnections = connectionsList
+    .filter((c): c is typeof c & { method: "POST" | "PUT" | "PATCH" | "DELETE" } =>
+      c.accessMode === "write" && c.method !== "GET",
+    )
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      method: c.method,
+      url: c.url,
+      description: c.description,
+      defaultBody: c.defaultBody,
+    }));
 
   const activeDashboard = dashboardsList[0] ?? null;
   const activeDetails = activeDashboard
@@ -107,6 +122,7 @@ export default async function DashboardsPage() {
         initialWidgets={activeDetails?.widgets ?? []}
         datasets={datasetOptions}
         initialDatasetRows={initialDatasetRows}
+        writeConnections={writeConnections}
       />
     </main>
   );

@@ -32,8 +32,16 @@ Registro cronológico de decisões técnicas, aprendizados, obstáculos encontra
 - **Cota MCP do ClickUp:** atingimos o limite diário de `100/100` chamadas após criar toda a trilha do projeto; sincronização do `0.3.1` e `0.4` ficou agendada no `HANDOFF.md` para amanhã.
 
 ### Próximos Passos
-- Sincronizar cards `0.3.1`, `0.4`, `0.5`, `Fase 1`, `Fase 2` e `Fase 3` no ClickUp assim que a cota diária do MCP renovar.
-- Iniciar a **Fase 4 — Ferramenta Interna, Human-in-the-Loop (HITL) com Cards Editáveis e Log de Auditoria Imutável**.
+- Sincronizar cards `0.3.1`, `0.4`, `0.5`, `Fase 1`, `Fase 2`, `Fase 3` e `Fase 4` no ClickUp assim que a cota diária do MCP renovar.
+- Iniciar a **Fase 5 — Automações Multi-Etapas (Mastra Workflows + CoAgents em tempo real, Cron/Webhook e Suíte E2E/Chaos Testing com AIMock)**.
+
+---
+
+## 2026-12-17 — Fase 4: Ferramenta Interna, HITL & Auditoria Imutável
+
+### O que fizemos
+- Implementamos o Audit Logger append-only (`src/server/audit/audit-logger.ts`) com redaction recursivo e o executor HITL (`src/server/services/hitl.service.ts` + `/api/hitl/execute` + `/api/audit`).
+- Criamos o `ApprovalCard` editável e integramos nos botões de ação das Tabelas de Dashboards, no chat CopilotKit (`proposeWriteAction` via `renderAndWaitForResponse`) e na central `/audit`.
 
 ---
 

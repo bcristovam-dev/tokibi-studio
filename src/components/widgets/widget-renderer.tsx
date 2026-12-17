@@ -1,6 +1,7 @@
 "use client";
 
 import { Maximize2, Trash2 } from "lucide-react";
+import type { WriteConnectionSummary } from "@/components/hitl/approval-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,6 +27,7 @@ interface WidgetRendererProps {
   widget: DashboardWidgetItem;
   rows: DataRow[];
   datasetName?: string;
+  writeConnections?: WriteConnectionSummary[];
   onResize: (widget: DashboardWidgetItem) => void;
   onDelete: (widgetId: string) => void;
 }
@@ -40,6 +42,7 @@ export function WidgetRenderer({
   widget,
   rows,
   datasetName,
+  writeConnections = [],
   onResize,
   onDelete,
 }: WidgetRendererProps) {
@@ -102,7 +105,11 @@ export function WidgetRenderer({
         ) : widget.widgetType === "pie_chart" ? (
           <PieChartWidget rows={rows} config={widget.config} />
         ) : (
-          <DataTableWidget rows={rows} config={widget.config} />
+          <DataTableWidget
+            rows={rows}
+            config={widget.config}
+            writeConnections={writeConnections}
+          />
         )}
       </CardContent>
     </Card>

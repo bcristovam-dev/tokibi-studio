@@ -38,8 +38,8 @@ const modules = [
     title: "HITL & Auditoria",
     description: "Aprovação humana editável antes de ações de escrita com log append-only.",
     icon: Activity,
-    phase: "Fase 4",
-    href: null,
+    phase: "Fase 4 — Ativo",
+    href: "/audit",
   },
   {
     title: "Automações Multi-Etapas",
