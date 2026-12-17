@@ -1,8 +1,13 @@
 import { Activity, Database, LayoutDashboard, ShieldCheck, Workflow } from "lucide-react";
+import { redirect } from "next/navigation";
 import { ChatGPTConnectBar } from "@/components/copilot/chatgpt-connect-bar";
 import { StudioCopilotPanel } from "@/components/copilot/studio-copilot-panel";
+import { WorkspaceHeader } from "@/components/layout/workspace-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getAuthSession } from "@/server/services/workspace.service";
+
+export const dynamic = "force-dynamic";
 
 const modules = [
   {
@@ -38,9 +43,20 @@ const modules = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const session = await getAuthSession();
+  if (!session) {
+    redirect("/login");
+  }
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-8 px-6 py-12">
+    <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 px-6 py-10">
+      <WorkspaceHeader
+        user={session.user}
+        activeWorkspace={session.activeWorkspace}
+        workspaces={session.workspaces}
+      />
+
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary">Fase 0 — Fundação</Badge>
@@ -57,7 +73,10 @@ export default function HomePage() {
 
       <div className="flex flex-col gap-3">
         <ChatGPTConnectBar />
-        <StudioCopilotPanel />
+        <StudioCopilotPanel
+          key={session.activeWorkspace.id}
+          activeWorkspaceSlug={session.activeWorkspace.slug}
+        />
       </div>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

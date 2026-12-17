@@ -1,8 +1,18 @@
 import "dotenv/config";
+import { randomBytes, scrypt as scryptCallback } from "node:crypto";
+import { promisify } from "node:util";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
+
+const scrypt = promisify(scryptCallback);
+
+async function hashDevPassword(plain: string): Promise<string> {
+  const salt = randomBytes(16).toString("hex");
+  const derivedKey = (await scrypt(plain, salt, 64)) as Buffer;
+  return `scrypt$${salt}$${derivedKey.toString("hex")}`;
+}
 
 async function seed() {
   const databaseUrl = process.env.DATABASE_URL;
@@ -17,20 +27,34 @@ async function seed() {
     console.log("Iniciando seed do Tokibi Studio...");
 
     const devEmail = "dev@tokibi.studio";
+    const devPassword = process.env.TOKIBI_DEV_PASSWORD || "tokibi123";
     let [devUser] = await db.select().from(schema.users).where(eq(schema.users.email, devEmail));
 
     if (!devUser) {
+      const passwordHash = await hashDevPassword(devPassword);
       [devUser] = await db
         .insert(schema.users)
         .values({
           email: devEmail,
           name: "Tokibi Developer",
+          passwordHash,
         })
         .returning();
       if (!devUser) {
         throw new Error("Falha ao criar usuário inicial.");
       }
-      console.log(`Usuário criado: ${devUser.email} (${devUser.id})`);
+      console.log(`Usuário criado: ${devUser.email} (${devUser.id}) — senha dev: ${devPassword}`);
+    } else if (!devUser.passwordHash) {
+      const passwordHash = await hashDevPassword(devPassword);
+      [devUser] = await db
+        .update(schema.users)
+        .set({ passwordHash, updatedAt: new Date() })
+        .where(eq(schema.users.id, devUser.id))
+        .returning();
+      if (!devUser) {
+        throw new Error("Falha ao atualizar usuário inicial.");
+      }
+      console.log(`Senha dev configurada para ${devEmail}: ${devPassword}`);
     } else {
       console.log(`Usuário já existente: ${devUser.email} (${devUser.id})`);
     }

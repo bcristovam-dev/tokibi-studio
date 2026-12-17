@@ -9,22 +9,32 @@ import {
   type TokibiSharedState,
 } from "@/lib/copilotkit/shared-state";
 
-export function StudioCopilotPanel() {
+interface StudioCopilotPanelProps {
+  activeWorkspaceSlug: string;
+}
+
+export function StudioCopilotPanel({ activeWorkspaceSlug }: StudioCopilotPanelProps) {
   const { state } = useCoAgent<TokibiSharedState>({
     name: "tokibiAssistant",
-    initialState: DEFAULT_TOKIBI_SHARED_STATE,
+    initialState: {
+      ...DEFAULT_TOKIBI_SHARED_STATE,
+      activeWorkspaceSlug,
+    },
   });
+
+  const displayWorkspace = state?.activeWorkspaceSlug || activeWorkspaceSlug;
+  const displayModule = state?.activeModule || DEFAULT_TOKIBI_SHARED_STATE.activeModule;
+  const displayDashboard =
+    state?.selectedDashboardSlug ?? DEFAULT_TOKIBI_SHARED_STATE.selectedDashboardSlug;
 
   return (
     <>
       <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
         <Sparkles className="h-4 w-4 text-primary" />
         <span className="font-medium text-foreground">AG-UI Shared State ativo</span>
-        <Badge variant="secondary">workspace: {state.activeWorkspaceSlug}</Badge>
-        <Badge variant="outline">módulo: {state.activeModule}</Badge>
-        {state.selectedDashboardSlug ? (
-          <Badge variant="outline">dashboard: {state.selectedDashboardSlug}</Badge>
-        ) : null}
+        <Badge variant="secondary">workspace: {displayWorkspace}</Badge>
+        <Badge variant="outline">módulo: {displayModule}</Badge>
+        {displayDashboard ? <Badge variant="outline">dashboard: {displayDashboard}</Badge> : null}
       </div>
 
       <CopilotSidebar
@@ -32,8 +42,7 @@ export function StudioCopilotPanel() {
         clickOutsideToClose={false}
         labels={{
           title: "Tokibi Assistant",
-          initial:
-            "Olá! Sou o assistente do Tokibi Studio (Mastra + AG-UI). Pergunte sobre o resumo do seu workspace, APIs, DataSets ou Dashboards.",
+          initial: `Olá! Sou o assistente do Tokibi Studio (workspace ${displayWorkspace}). Pergunte sobre o resumo do seu workspace, APIs, DataSets ou Dashboards.`,
           placeholder: "Pergunte algo ao Tokibi Assistant...",
         }}
       />

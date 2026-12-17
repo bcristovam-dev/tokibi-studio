@@ -4,7 +4,7 @@ Registro cronológico de decisões técnicas, aprendizados, obstáculos encontra
 
 ---
 
-## 2026-12-17 — Fundação (Fase 0: Cards `0.1`, `0.2`, `0.3`, `0.3.1` e `0.4`)
+## 2026-12-17 — Fundação (Fase 0 Completa: Cards `0.1`, `0.2`, `0.3`, `0.3.1`, `0.4` e `0.5`)
 
 ### O que fizemos
 1. **Arquitetura & DER (`0.1`):**
@@ -22,6 +22,9 @@ Registro cronológico de decisões técnicas, aprendizados, obstáculos encontra
    - Implementamos armazenamento local cifrado com AES-256-GCM (`TOKIBI_VAULT_KEY`), catálogo dinâmico de modelos, injeção no `RequestContext` do Mastra (Responses API com `store: false`) e barra de conexão na UI.
 5. **AIMock & Chaos Testing (`0.4`):**
    - Instalamos `@copilotkit/aimock` + `vitest`, criamos `tests/aimock/scenarios.ts` e `tests/aimock/server.ts` (`npm run aimock`) e validamos 6 testes automatizados em `tests/integration/aimock.test.ts` (saudação, tool call `getWorkspaceSummaryTool`, simulação HITL, `nextRequestError(500)`, fixture `429` e `setChaos({ dropRate: 1.0 })`).
+6. **Autenticação & Isolamento Multi-Tenant (`0.5`):**
+   - Implementamos autenticação local (`scrypt` + JWT HS256 `httpOnly`), rotas `/api/auth/*` e `/api/workspaces/*`, tela `/login`, `WorkspaceHeader` com switcher/criação de workspace e isolamento estrito por `activeWorkspaceId` no `RequestContext` do Mastra e `getWorkspaceSummaryTool`.
+   - Validamos 9/9 testes automatizados (AIMock + isolamento cross-workspace com bloqueio 403 no PostgreSQL).
 
 ### Obstáculos e Soluções
 - **ESLint 9 + `eslint-config-next@16`:** `FlatCompat` gerou erro de referência circular; resolvido importando diretamente `nextVitals` e `nextTs` no formato flat config nativo.
@@ -29,5 +32,5 @@ Registro cronológico de decisões técnicas, aprendizados, obstáculos encontra
 - **Cota MCP do ClickUp:** atingimos o limite diário de `100/100` chamadas após criar toda a trilha do projeto; sincronização do `0.3.1` e `0.4` ficou agendada no `HANDOFF.md` para amanhã.
 
 ### Próximos Passos
-- Sincronizar cards `0.3.1` e `0.4` no ClickUp assim que a cota diária do MCP renovar.
-- Implementar **Card `0.5` — Autenticação e Isolamento por Workspace** para fechar a Fase 0.
+- Sincronizar cards `0.3.1`, `0.4` e `0.5` no ClickUp assim que a cota diária do MCP renovar.
+- Iniciar a **Fase 1 — API Studio, Proxy Anti-SSRF & Cofre de Credenciais AES-256-GCM**.

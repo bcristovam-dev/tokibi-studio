@@ -7,6 +7,9 @@ import { OPENAI_API_RESOURCE } from "@/server/llm/chatgpt-session";
 export const REQUEST_CONTEXT_KEYS = {
   chatgptAccessToken: "chatgptAccessToken",
   chatgptModel: "chatgptModel",
+  activeWorkspaceId: "activeWorkspaceId",
+  activeWorkspaceSlug: "activeWorkspaceSlug",
+  userId: "userId",
 } as const;
 
 /**
