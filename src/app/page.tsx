@@ -23,8 +23,8 @@ const modules = [
     title: "DataSets & Tools Dinâmicas",
     description: "Camada semântica tabular, cache TTL e tools Zod separadas em leitura e escrita.",
     icon: Database,
-    phase: "Fase 2",
-    href: null,
+    phase: "Fase 2 — Ativo",
+    href: "/datasets",
   },
   {
     title: "Dashboards Generative UI",

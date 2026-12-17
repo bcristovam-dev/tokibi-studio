@@ -32,8 +32,17 @@ Registro cronológico de decisões técnicas, aprendizados, obstáculos encontra
 - **Cota MCP do ClickUp:** atingimos o limite diário de `100/100` chamadas após criar toda a trilha do projeto; sincronização do `0.3.1` e `0.4` ficou agendada no `HANDOFF.md` para amanhã.
 
 ### Próximos Passos
-- Sincronizar cards `0.3.1`, `0.4`, `0.5` e `Fase 1` no ClickUp assim que a cota diária do MCP renovar.
-- Iniciar a **Fase 2 — Camada de DataSets, Camada Semântica, Cache TTL e Dynamic Tool Registry (Mastra + Zod)**.
+- Sincronizar cards `0.3.1`, `0.4`, `0.5`, `Fase 1` e `Fase 2` no ClickUp assim que a cota diária do MCP renovar.
+- Iniciar a **Fase 3 — Construtor de Dashboards com Generative UI (CopilotKit + AG-UI Shared State + Widgets KPI/Charts/DataTable)**.
+
+---
+
+## 2026-12-17 — Fase 2: DataSets, Camada Semântica & Dynamic Tool Registry
+
+### O que fizemos
+- Implementamos o extrator tabular (`tabular-extractor.ts`) e o serviço multi-tenant `dataset.service.ts` com cache TTL no PostgreSQL.
+- Criamos o **Dynamic Tool Registry** (`src/mastra/tools/dynamic-registry.ts`) separando Read Tools (`dataset_read_*`) de Write Tools (`api_write_*` com `requireApproval: true`) e integramos dinamicamente no `tokibiAssistant` via `RequestContext`.
+- Construímos as rotas `/api/datasets/*` e `/api/tools/registry` e a tela `/datasets` (camada semântica editável, preview tabular com indicador `CACHE HIT/MISS` e catálogo de tools).
 
 ---
 

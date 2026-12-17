@@ -17,6 +17,7 @@
 | `0.4` | Setup do AIMock para Desenvolvimento Local e Testes | Concluído (`@copilotkit/aimock` + Vitest + 6 testes verdes) | **Pendente atualizar no ClickUp** |
 | `0.5` | Autenticação e Isolamento por Workspace | Concluído (`scrypt` + JWT `httpOnly` + `/login` + Workspace Switcher + 9 testes verdes) | **Pendente atualizar no ClickUp** |
 | `Fase 1` | API Studio, Proxy Anti-SSRF, Cofre AES-256-GCM e Schema Inference | Concluído (`/api-studio`, `/api/proxy`, `/api/credentials`, `/api/connections` + 15/15 testes verdes) | **Pendente atualizar no ClickUp** |
+| `Fase 2` | DataSets Tabulares, Camada Semântica, Cache TTL e Dynamic Tool Registry | Concluído (`/datasets`, `/api/datasets/*`, `/api/tools/registry`, Mastra Dynamic Tools Read vs. Write) | **Pendente atualizar no ClickUp** |
 
 ---
 
@@ -71,3 +72,4 @@ A cota diária do MCP do ClickUp (`100/100`) foi atingida em 2026-12-17. Assim q
 2. Mover o card **`0.4 Setup do AIMock para Desenvolvimento Local e Testes`** (`86akw2caz`) e suas sub-tarefas para **Concluído**.
 3. Mover o card **`0.5 Autenticacao e Isolamento por Workspace`** (`86akw2cb0`) e suas sub-tarefas para **Concluído** (Fase 0 100% fechada!).
 4. Atualizar os cards da **Fase 1 (API Studio, Proxy Anti-SSRF, Cofre AES-256-GCM, Inferência de Schema e Importador cURL)** para **Em Revisão / Concluído**.
+5. Atualizar os cards da **Fase 2 (DataSets, Camada Semântica, Cache TTL e Dynamic Tool Registry)** para **Em Revisão / Concluído**.

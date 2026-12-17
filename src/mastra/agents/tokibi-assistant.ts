@@ -1,19 +1,31 @@
 import "server-only";
 import { Agent } from "@mastra/core/agent";
-import { getTokibiModel } from "../model";
+import { getTokibiModel, REQUEST_CONTEXT_KEYS } from "../model";
+import { buildWorkspaceDynamicTools } from "../tools/dynamic-registry";
 import { getWorkspaceSummaryTool } from "../tools/workspace-status-tool";
 
 export const tokibiAssistant = new Agent({
   id: "tokibiAssistant",
   name: "Tokibi Assistant",
   instructions: `Você é o assistente nativo do Tokibi Studio.
-Ajude o usuário a explorar seu workspace, entender conexões de API, DataSets semânticos, Dashboards e Automações.
+Ajude o usuário a explorar seu workspace, consultar DataSets semânticos, analisar métricas e acionar APIs com segurança.
 Regras:
 - Responda sempre em português do Brasil de forma objetiva e clara.
-- Quando o usuário perguntar sobre o estado atual do workspace, APIs, DataSets ou Dashboards cadastrados, utilize a ferramenta get-workspace-summary.
+- Use get-workspace-summary para listar conexões, DataSets e Dashboards do workspace ativo.
+- Use as ferramentas dataset_read_* disponíveis para consultar dados reais (com cache TTL e camada semântica).
+- Para ferramentas api_write_*, sempre explique claramente a ação proposta pois operações de escrita passam por aprovação humana (HITL).
 - Nunca invente dados que não vieram das ferramentas ou do contexto compartilhado (AG-UI).`,
   model: ({ requestContext }) => getTokibiModel(requestContext),
-  tools: {
-    getWorkspaceSummaryTool,
+  tools: async ({ requestContext }) => {
+    const activeWorkspaceId = requestContext?.get(REQUEST_CONTEXT_KEYS.activeWorkspaceId);
+    if (typeof activeWorkspaceId !== "string" || !activeWorkspaceId) {
+      return { getWorkspaceSummaryTool };
+    }
+
+    const dynamicTools = await buildWorkspaceDynamicTools(activeWorkspaceId);
+    return {
+      getWorkspaceSummaryTool,
+      ...dynamicTools,
+    };
   },
 });
