@@ -61,3 +61,28 @@ Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguin
   - Rotas `/api/datasets`, `/api/datasets/[id]`, `/api/datasets/[id]/preview` e `/api/tools/registry`.
   - Interface completa em `src/app/datasets/page.tsx` + `src/components/datasets/datasets-client.tsx` (editor semântico, preview tabular com badge `CACHE HIT/MISS`, e painel ao vivo de Read vs. Write Tools).
   - Suíte de testes em `tests/unit/phase2-datasets-tools.test.ts`.
+
+## [Unreleased] — Fase 3: Construtor de Dashboards com Generative UI (CopilotKit + AG-UI)
+
+### Adicionado
+- **Motor de Analytics & Serviço de Dashboards (`src/lib/dashboard-analytics.ts`, `dashboard.service.ts`):**
+  - Filtros globais (`applyGlobalFilters`), cálculo/formatação de KPIs (`computeKpiValue`) e agrupamento de séries para gráficos (`buildChartSeries`).
+  - CRUD multi-tenant de dashboards e widgets em `/api/dashboards`, `/api/dashboards/[id]`, `/api/dashboards/[id]/widgets` e `/api/dashboards/[id]/widgets/[widgetId]`.
+- **Biblioteca de Widgets Responsivos (`src/components/widgets/`):**
+  - `KpiCardWidget`, `BarChartWidget`, `LineChartWidget`, `PieChartWidget`, `DataTableWidget` (com busca e ordenação) e `WidgetRenderer` (grid 12 colunas com redimensionamento `4/6/12`).
+- **Canvas Generative UI & AG-UI Shared State (`/dashboards`):**
+  - `src/app/dashboards/page.tsx` + `src/components/canvas/dashboard-builder-client.tsx` integrando `useCoAgent`, `useCopilotReadable` e `useCopilotAction` (`addDashboardWidget` com card Generative UI inline, `setDashboardFilter` e `removeDashboardWidget`).
+  - Suíte unitária em `tests/unit/phase3-dashboards.test.ts`.
+
+## [Unreleased] — Fase 4: Ferramenta Interna, Human-in-the-Loop (HITL) & Auditoria
+
+### Adicionado
+- **Log de Auditoria Imutável (`src/server/audit/audit-logger.ts`):**
+  - Escrita append-only em `audit_logs` com `sanitizeAuditSnapshot` redigindo recursivamente headers, query params e campos sensíveis (`Authorization`, `X-Api-Key`, `password`, `token`, `secret`).
+- **Executor HITL (`src/server/services/hitl.service.ts` + `/api/hitl/execute` + `/api/audit`):**
+  - Execução controlada de endpoints de escrita (`POST/PUT/PATCH/DELETE`) com decisões `approved`, `edited_and_approved` e `rejected` (rejeições gravam auditoria sem chamar a API externa).
+- **Card de Aprovação Humana Editável (`src/components/hitl/approval-card.tsx`):**
+  - Integrado nas linhas da `DataTableWidget` nos Dashboards, no chat CopilotKit (`proposeWriteAction` via `renderAndWaitForResponse`) e na central `/audit`.
+- **Central de Operações HITL & Auditoria (`/audit`):**
+  - `src/app/audit/page.tsx` + `src/components/audit/audit-console-client.tsx` com executor HITL, criador rápido de conexão POST demo e visualização filtrável dos `audit_logs` com snapshot redigido expansível.
+  - Suíte unitária em `tests/unit/phase4-hitl-audit.test.ts`.

@@ -18,6 +18,8 @@
 | `0.5` | Autenticação e Isolamento por Workspace | Concluído (`scrypt` + JWT `httpOnly` + `/login` + Workspace Switcher + 9 testes verdes) | **Pendente atualizar no ClickUp** |
 | `Fase 1` | API Studio, Proxy Anti-SSRF, Cofre AES-256-GCM e Schema Inference | Concluído (`/api-studio`, `/api/proxy`, `/api/credentials`, `/api/connections` + 15/15 testes verdes) | **Pendente atualizar no ClickUp** |
 | `Fase 2` | DataSets Tabulares, Camada Semântica, Cache TTL e Dynamic Tool Registry | Concluído (`/datasets`, `/api/datasets/*`, `/api/tools/registry`, Mastra Dynamic Tools Read vs. Write) | **Pendente atualizar no ClickUp** |
+| `Fase 3` | Construtor de Dashboards com Generative UI (CopilotKit + AG-UI + Widgets) | Concluído (`/dashboards`, `/api/dashboards/*`, KPI/Bar/Line/Pie/Table + `useCopilotAction`) | **Pendente atualizar no ClickUp** |
+| `Fase 4` | Ferramenta Interna, HITL com Cards Editáveis e Auditoria Imutável | Concluído (`/audit`, `/api/hitl/execute`, `/api/audit`, `ApprovalCard` em Tabelas e Chat HITL) | **Pendente atualizar no ClickUp** |
 
 ---
 
@@ -73,3 +75,5 @@ A cota diária do MCP do ClickUp (`100/100`) foi atingida em 2026-12-17. Assim q
 3. Mover o card **`0.5 Autenticacao e Isolamento por Workspace`** (`86akw2cb0`) e suas sub-tarefas para **Concluído** (Fase 0 100% fechada!).
 4. Atualizar os cards da **Fase 1 (API Studio, Proxy Anti-SSRF, Cofre AES-256-GCM, Inferência de Schema e Importador cURL)** para **Em Revisão / Concluído**.
 5. Atualizar os cards da **Fase 2 (DataSets, Camada Semântica, Cache TTL e Dynamic Tool Registry)** para **Em Revisão / Concluído**.
+6. Atualizar os cards da **Fase 3 (Construtor de Dashboards, Widgets e Generative UI com AG-UI)** para **Em Revisão / Concluído**.
+7. Atualizar os cards da **Fase 4 (HITL com Cards Editáveis, Ações nas Tabelas e Auditoria Imutável)** para **Em Revisão / Concluído**.
