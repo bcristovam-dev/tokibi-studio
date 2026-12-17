@@ -1,6 +1,7 @@
 import { pgEnum } from "drizzle-orm/pg-core";
 
 export const workspaceRoleEnum = pgEnum("workspace_role", ["owner", "admin", "editor", "viewer"]);
+export type WorkspaceRole = (typeof workspaceRoleEnum.enumValues)[number];
 
 export const authTypeEnum = pgEnum("auth_type", [
   "bearer",

@@ -25,3 +25,9 @@ Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguin
   - `@copilotkit/aimock` (`1.59.2`) e `vitest` (`5.1.2`) configurados com `vitest.config.ts`.
   - Cenários determinísticos e de Chaos Testing em `tests/aimock/scenarios.ts` (saudação, `getWorkspaceSummaryTool`, HITL, Dashboard/KPI, `__chaos_500__`, `__chaos_429__`).
   - Servidor offline executável via `npm run aimock` (`tests/aimock/server.ts`, porta padrão `4010`) e suíte automatizada em `tests/integration/aimock.test.ts` (6 testes passando via `npm test`).
+- **`0.5` Autenticação e Isolamento por Workspace (Fechamento da Fase 0):**
+  - Hashing de senhas com `crypto.scrypt` + salt aleatório e comparação constante (`src/server/auth/password.ts`) e sessões JWT HS256 `httpOnly` (`src/server/auth/session.ts`).
+  - Serviço multi-tenant `src/server/services/workspace.service.ts` com `assertWorkspaceMembership`, criação/troca de workspaces e proteção cross-tenant (HTTP 403).
+  - Rotas `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`, `/api/workspaces` e `/api/workspaces/switch`.
+  - Tela `/login` (Entrar / Criar conta), `WorkspaceHeader` (seletor + criação de workspace + logout) e isolamento estrito de `activeWorkspaceId` no `RequestContext` do Mastra (`getWorkspaceSummaryTool`).
+  - Suíte de testes de autenticação e isolamento multi-tenant em `tests/integration/auth-workspace.test.ts` (9/9 testes passando).

@@ -10,6 +10,7 @@ import { mastra } from "@/mastra";
 import { REQUEST_CONTEXT_KEYS } from "@/mastra/model";
 import { resolveActiveChatGPTModel } from "@/server/llm/chatgpt-models";
 import { extractChatGPTSessionId, getChatGPTConnection } from "@/server/llm/chatgpt-session";
+import { getAuthSession } from "@/server/services/workspace.service";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,24 +23,48 @@ function createCopilotAgents(resourceId: string, requestContext?: RequestContext
   });
 }
 
-export async function GET() {
-  const agents = createCopilotAgents("tokibi-demo");
+export async function GET(req: NextRequest) {
+  const session = await getAuthSession(req);
+  const resourceId = session?.activeWorkspace.id ?? "anonymous";
+  const agents = createCopilotAgents(resourceId);
   return NextResponse.json({
     status: "ok",
     protocol: "ag-ui",
+    authenticated: Boolean(session),
+    activeWorkspaceSlug: session?.activeWorkspace.slug ?? null,
     agents: Object.keys(agents),
     timestamp: new Date().toISOString(),
   });
 }
 
 export async function POST(req: NextRequest) {
-  const resourceId = req.headers.get("x-tokibi-workspace") ?? "tokibi-demo";
+  const session = await getAuthSession(req);
+
+  // Permite handshake de metadados ("info") mesmo antes do login, mas bloqueia execuções sem sessão.
+  const cloned = req.clone();
+  const bodyJson = (await cloned.json().catch(() => null)) as { method?: string } | null;
+  const isInfoOnly = bodyJson?.method === "info";
+
+  if (!session && !isInfoOnly) {
+    return NextResponse.json(
+      { error: "Sessão não autenticada. Faça login para usar o Tokibi Assistant." },
+      { status: 401 },
+    );
+  }
+
+  const resourceId = session?.activeWorkspace.id ?? "public-info";
   const requestContext = new RequestContext();
 
-  const sessionId = extractChatGPTSessionId(req);
-  if (sessionId) {
+  if (session) {
+    requestContext.set(REQUEST_CONTEXT_KEYS.userId, session.user.id);
+    requestContext.set(REQUEST_CONTEXT_KEYS.activeWorkspaceId, session.activeWorkspace.id);
+    requestContext.set(REQUEST_CONTEXT_KEYS.activeWorkspaceSlug, session.activeWorkspace.slug);
+  }
+
+  const chatgptSessionId = extractChatGPTSessionId(req);
+  if (session && chatgptSessionId) {
     try {
-      const connection = await getChatGPTConnection(sessionId, true);
+      const connection = await getChatGPTConnection(chatgptSessionId, true);
       if (connection) {
         requestContext.set(REQUEST_CONTEXT_KEYS.chatgptAccessToken, connection.accessToken);
         const signal = AbortSignal.any([

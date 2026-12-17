@@ -4,21 +4,22 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { apiConnections, dashboards, datasets, workspaces } from "@/db/schema";
+import { REQUEST_CONTEXT_KEYS } from "../model";
 
 export const getWorkspaceSummaryTool = createTool({
   id: "get-workspace-summary",
   description:
-    "Consulta no PostgreSQL um resumo em tempo real de um workspace do Tokibi Studio (conexões de API, DataSets e Dashboards cadastrados).",
+    "Consulta no PostgreSQL um resumo em tempo real do workspace autenticado ativo no Tokibi Studio (conexões de API, DataSets e Dashboards cadastrados).",
   inputSchema: z.object({
-    workspaceSlug: z
-      .string()
-      .default("tokibi-demo")
-      .describe("Slug do workspace no Tokibi Studio (padrão: tokibi-demo)"),
+    includeDatasets: z
+      .boolean()
+      .default(true)
+      .describe("Incluir a lista resumida de DataSets cadastrados no workspace ativo."),
   }),
   outputSchema: z.object({
     found: z.boolean(),
     workspaceName: z.string().optional(),
-    workspaceSlug: z.string(),
+    workspaceSlug: z.string().optional(),
     counts: z
       .object({
         apiConnections: z.number(),
@@ -36,17 +37,22 @@ export const getWorkspaceSummaryTool = createTool({
       )
       .optional(),
   }),
-  execute: async (inputData) => {
+  execute: async (inputData, context) => {
+    const activeWorkspaceId = context?.requestContext?.get(
+      REQUEST_CONTEXT_KEYS.activeWorkspaceId,
+    );
+
+    if (typeof activeWorkspaceId !== "string" || !activeWorkspaceId) {
+      return { found: false };
+    }
+
     const [workspace] = await db
       .select()
       .from(workspaces)
-      .where(eq(workspaces.slug, inputData.workspaceSlug));
+      .where(eq(workspaces.id, activeWorkspaceId));
 
     if (!workspace) {
-      return {
-        found: false,
-        workspaceSlug: inputData.workspaceSlug,
-      };
+      return { found: false };
     }
 
     const [connectionsList, datasetsList, dashboardsList] = await Promise.all([
@@ -64,11 +70,13 @@ export const getWorkspaceSummaryTool = createTool({
         datasets: datasetsList.length,
         dashboards: dashboardsList.length,
       },
-      datasets: datasetsList.map((d) => ({
-        name: d.name,
-        slug: d.slug,
-        description: d.description,
-      })),
+      datasets: inputData.includeDatasets
+        ? datasetsList.map((d) => ({
+            name: d.name,
+            slug: d.slug,
+            description: d.description,
+          }))
+        : undefined,
     };
   },
 });

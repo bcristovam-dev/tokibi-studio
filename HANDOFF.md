@@ -15,7 +15,7 @@
 | `0.3` | Integração Base CopilotKit + Mastra (AG-UI) | Concluído (`/api/copilotkit`, `tokibiAssistant`, Shared State) | Concluído |
 | `0.3.1` | Conexão OAuth2 ChatGPT (Assinatura) + Seletor de Modelos | Concluído (OAuth2/PKCE + AES-256-GCM + `RequestContext`) | **Pendente criar/atualizar no ClickUp** |
 | `0.4` | Setup do AIMock para Desenvolvimento Local e Testes | Concluído (`@copilotkit/aimock` + Vitest + 6 testes verdes) | **Pendente atualizar no ClickUp** |
-| `0.5` | Autenticação e Isolamento por Workspace | Backlog | Backlog |
+| `0.5` | Autenticação e Isolamento por Workspace | Concluído (`scrypt` + JWT `httpOnly` + `/login` + Workspace Switcher + 9 testes verdes) | **Pendente atualizar no ClickUp** |
 
 ---
 
@@ -34,8 +34,9 @@
    ```bash
    npm run dev
    ```
-4. **Acessar para conectar ChatGPT OAuth (obrigatório `127.0.0.1`):**
-   - `http://127.0.0.1:3000`
+4. **Acessar o Tokibi Studio (obrigatório `127.0.0.1` para OAuth ChatGPT):**
+   - `http://127.0.0.1:3000` (redireciona para `/login` se não autenticado)
+   - Conta demo do seed: `dev@tokibi.studio` / `tokibi123`
    - Healthcheck: `http://127.0.0.1:3000/api/health`
    - Runtime AG-UI: `http://127.0.0.1:3000/api/copilotkit`
 5. **Desenvolvimento offline e testes com AIMock:**
@@ -67,3 +68,4 @@ A cota diária do MCP do ClickUp (`100/100`) foi atingida em 2026-12-17. Assim q
    - `Integrar token OAuth e modelo selecionado no RequestContext do Mastra e /api/copilotkit`
    - `Criar barra de conexao ChatGPT e seletor de modelos na interface`
 2. Mover o card **`0.4 Setup do AIMock para Desenvolvimento Local e Testes`** (`86akw2caz`) e suas sub-tarefas para **Concluído**.
+3. Mover o card **`0.5 Autenticacao e Isolamento por Workspace`** (`86akw2cb0`) e suas sub-tarefas para **Concluído** (Fase 0 100% fechada!).
