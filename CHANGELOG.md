@@ -47,3 +47,17 @@ Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguin
 - **Interface API Studio (`/api-studio`):**
   - CRUD completo de conexões (`/api/connections`, `/api/connections/[id]`) e UI estilo Postman em `src/app/api-studio/page.tsx` + `src/components/api-studio/api-studio-client.tsx` (Params, Headers, Body JSON, seletor de credencial, gerenciador do Cofre, Importar cURL e visualização de resposta + Schema Inferido).
   - Suíte unitária em `tests/unit/phase1-api-studio.test.ts` (15/15 testes passando no total).
+
+## [Unreleased] — Fase 2: DataSets, Camada Semântica & Dynamic Tool Registry
+
+### Adicionado
+- **Extração Tabular, Filtros & Cache TTL (`src/server/datasets/` e `dataset.service.ts`):**
+  - `tabular-extractor.ts`: navegação por `rootPath` (JSONPath), inferência de camada semântica inicial, filtros/busca/ordenação (`queryTabularRows`) e agregações (`count`, `sum`, `avg`, `min`, `max`).
+  - `dataset.service.ts`: CRUD multi-tenant de DataSets com cache TTL no PostgreSQL (`cachedData`/`cachedAt`) e suporte a `forceRefresh`.
+- **Dynamic Tool Registry no Mastra (`src/mastra/tools/dynamic-registry.ts`):**
+  - Compilação dinâmica por workspace de **Read Tools** (`dataset_read_*`, tipadas com Zod e enriquecidas com `businessSummary` + metadados semânticos) e **Write Tools** (`api_write_*`, com `requireApproval: true` para HITL).
+  - Conectado dinamicamente ao `tokibiAssistant` via `tools: async ({ requestContext }) => ...`.
+- **Rotas & Interface (`/datasets`):**
+  - Rotas `/api/datasets`, `/api/datasets/[id]`, `/api/datasets/[id]/preview` e `/api/tools/registry`.
+  - Interface completa em `src/app/datasets/page.tsx` + `src/components/datasets/datasets-client.tsx` (editor semântico, preview tabular com badge `CACHE HIT/MISS`, e painel ao vivo de Read vs. Write Tools).
+  - Suíte de testes em `tests/unit/phase2-datasets-tools.test.ts`.
