@@ -84,6 +84,7 @@ export function DatasetsClient({
   const [preview, setPreview] = useState<PreviewData | null>(null);
   const [busy, setBusy] = useState(false);
   const [previewing, setPreviewing] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -183,6 +184,36 @@ export function DatasetsClient({
       await refreshToolCatalog();
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleSuggestSemantics() {
+    if (!selectedId) return;
+    setSuggesting(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const res = await fetch(`/api/datasets/${selectedId}/suggest-semantics`, {
+        method: "POST",
+      });
+      const data = (await res.json()) as {
+        semanticLayer?: DatasetSemanticLayer;
+        source?: "llm" | "heuristic";
+        error?: string;
+      };
+      if (!res.ok || !data.semanticLayer) {
+        setErrorMsg(data.error ?? "Não foi possível sugerir a camada semântica.");
+        return;
+      }
+      setBusinessSummary(data.semanticLayer.businessSummary);
+      setColumns(data.semanticLayer.columns);
+      setSuccessMsg(
+        `Camada semântica preenchida automaticamente (${data.source === "llm" ? "via IA" : "análise inteligente"}) com ${data.semanticLayer.columns.length} coluna(s). Clique em Salvar para confirmar.`,
+      );
+    } catch {
+      setErrorMsg("Erro de rede ao sugerir camada semântica.");
+    } finally {
+      setSuggesting(false);
     }
   }
 
@@ -471,10 +502,26 @@ export function DatasetsClient({
 
             {activeTab === "semantic" ? (
               <div className="flex flex-col gap-3">
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="text-xs font-medium">
                     Contexto de Negócio para o LLM (Business Summary)
                   </label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={!selectedId || suggesting}
+                    onClick={() => void handleSuggestSemantics()}
+                  >
+                    {suggesting ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    )}
+                    Preencher Camada Semântica com IA
+                  </Button>
+                </div>
+                <div className="flex flex-col gap-1">
                   <textarea
                     rows={2}
                     value={businessSummary}

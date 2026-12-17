@@ -15,6 +15,7 @@ import {
   User as UserIcon,
   Workflow,
 } from "lucide-react";
+import { GlobalCopilotShell } from "@/components/copilot/global-copilot-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -214,6 +215,8 @@ export function WorkspaceHeader({ user, activeWorkspace, workspaces }: Workspace
       ) : null}
 
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
+
+      <GlobalCopilotShell activeWorkspaceSlug={activeWorkspace.slug} />
     </div>
   );
 }
