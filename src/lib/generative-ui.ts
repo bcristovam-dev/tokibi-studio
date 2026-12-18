@@ -172,6 +172,7 @@ export const ALLOWED_NAVIGATION_ROUTES = [
   "/dashboards",
   "/audit",
   "/automations",
+  "/settings",
 ] as const;
 
 export type AllowedNavigationRoute = (typeof ALLOWED_NAVIGATION_ROUTES)[number];
@@ -199,6 +200,10 @@ export function resolveSafeNavigationRoute(input: string): AllowedNavigationRout
     automations: "/automations",
     automacoes: "/automations",
     automações: "/automations",
+    "/settings": "/settings",
+    settings: "/settings",
+    configuracoes: "/settings",
+    configurações: "/settings",
   };
 
   return aliasMap[normalized] ?? null;

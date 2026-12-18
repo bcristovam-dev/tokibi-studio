@@ -6,9 +6,16 @@ import type { WidgetConfig } from "@/types/database";
 interface BarChartWidgetProps {
   rows: DataRow[];
   config: WidgetConfig;
+  activeFilterValue?: string;
+  onCrossFilter?: (column: string, value: string) => void;
 }
 
-export function BarChartWidget({ rows, config }: BarChartWidgetProps) {
+export function BarChartWidget({
+  rows,
+  config,
+  activeFilterValue,
+  onCrossFilter,
+}: BarChartWidgetProps) {
   const series = buildChartSeries(rows, {
     xAxisKey: config.xAxisKey,
     yAxisKey: config.yAxisKeys?.[0] ?? config.valueKey,
@@ -21,13 +28,27 @@ export function BarChartWidget({ rows, config }: BarChartWidgetProps) {
   }
 
   const maxValue = Math.max(...series.map((d) => d.value), 1);
+  const filterColumn = config.xAxisKey || (rows[0] ? Object.keys(rows[0])[0] : "name") || "name";
 
   return (
-    <div className="flex flex-col gap-2.5 py-2">
+    <div className="flex flex-col gap-2 py-2">
       {series.map((datum) => {
         const pct = Math.max(4, Math.round((datum.value / maxValue) * 100));
+        const isActive =
+          Boolean(activeFilterValue) &&
+          activeFilterValue?.toLowerCase() === datum.label.toLowerCase();
         return (
-          <div key={datum.label} className="flex flex-col gap-1">
+          <button
+            key={datum.label}
+            type="button"
+            title="Clique para filtrar o dashboard por esta categoria (cross-filter)"
+            onClick={() => onCrossFilter?.(filterColumn, datum.label)}
+            className={`flex flex-col gap-1 rounded-md px-1.5 py-1 text-left transition-colors ${
+              isActive
+                ? "bg-primary/10 ring-1 ring-primary/40"
+                : "hover:bg-muted/60"
+            }`}
+          >
             <div className="flex items-center justify-between text-xs">
               <span className="max-w-[70%] truncate font-medium text-foreground">
                 {datum.label}
@@ -40,7 +61,7 @@ export function BarChartWidget({ rows, config }: BarChartWidgetProps) {
                 style={{ width: `${pct}%` }}
               />
             </div>
-          </div>
+          </button>
         );
       })}
     </div>

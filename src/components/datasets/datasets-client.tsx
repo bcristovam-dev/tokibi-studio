@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   CheckCircle2,
   Database,
+  Download,
   Loader2,
   Plus,
   RefreshCw,
@@ -17,6 +18,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { buildCsvFromRows } from "@/lib/workspace-vars";
 import type { DynamicToolDescriptor } from "@/mastra/tools/dynamic-registry";
 import type { DatasetSemanticColumn, DatasetSemanticLayer } from "@/types/database";
 
@@ -600,6 +602,25 @@ export function DatasetsClient({
                           Atualizado: {new Date(preview.cachedAt).toLocaleTimeString("pt-BR")}
                         </Badge>
                       ) : null}
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="ml-auto h-7 text-xs"
+                        onClick={() => {
+                          const csv = buildCsvFromRows(preview.rows, previewColumns);
+                          const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement("a");
+                          a.href = url;
+                          a.download = `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "dataset"}.csv`;
+                          a.click();
+                          URL.revokeObjectURL(url);
+                        }}
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        Exportar CSV
+                      </Button>
                     </div>
 
                     <div className="max-h-96 overflow-auto rounded-md border border-border">
