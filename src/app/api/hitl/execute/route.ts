@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
+import { assertWorkspaceRole } from "@/lib/rbac";
 import { executeHitlWriteAction } from "@/server/services/hitl.service";
 import { requireAuthSession } from "@/server/services/workspace.service";
 
@@ -19,6 +20,11 @@ const hitlExecuteSchema = z.object({
 export async function POST(request: Request) {
   try {
     const session = await requireAuthSession(request);
+    assertWorkspaceRole(
+      session.activeWorkspace.role,
+      ["owner", "editor"],
+      "aprovar ou executar operações de escrita (HITL)",
+    );
     const body = await request.json().catch(() => null);
     const parsed = hitlExecuteSchema.safeParse(body);
     if (!parsed.success) {

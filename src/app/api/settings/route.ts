@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
+import { assertWorkspaceRole } from "@/lib/rbac";
 import {
   getWorkspaceSettingsPublic,
   updateWorkspaceSettings,
@@ -43,6 +44,11 @@ export async function PATCH(req: NextRequest) {
     if (!session) {
       return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
     }
+    assertWorkspaceRole(
+      session.activeWorkspace.role,
+      ["owner", "editor"],
+      "alterar configurações de IA ou variáveis do workspace",
+    );
     const body: unknown = await req.json();
     const parsed = updateSettingsSchema.safeParse(body);
     if (!parsed.success) {

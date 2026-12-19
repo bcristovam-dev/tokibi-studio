@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const workflowStepSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1),
-  type: z.enum(["dataset_read", "api_call", "llm_transform", "condition"]),
+  type: z.enum(["dataset_read", "api_call", "llm_transform", "condition", "notify"]),
   targetId: z.string().optional(),
   config: z.record(z.string(), z.unknown()).default({}),
 });

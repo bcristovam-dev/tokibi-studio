@@ -22,7 +22,8 @@
 | `Fase 4` | Ferramenta Interna, HITL com Cards Editáveis e Auditoria Imutável | Concluído (`/audit`, `/api/hitl/execute`, `/api/audit`, `ApprovalCard` em Tabelas e Chat HITL) | **Pendente atualizar no ClickUp** |
 | `Fase 5` | Automações Multi-Etapas (Workflows, CoAgents SSE, Cron/Webhook & Chaos AIMock) | Concluído (`/automations`, `/api/automations/*`, `/api/webhooks/[id]`, `runner.ts` + testes Chaos) | **Pendente atualizar no ClickUp** |
 | `Fase 6` | CopilotKit Avançado, Generative UI Rica, CoAgents no Chat, OpenAPI 3.0 & Auto-Semântica | Concluído (`GlobalCopilotShell`, `useRenderToolCall`, `useDefaultTool`, `run-automation`, `navigateTo`, OpenAPI import, Auto-Semântica + 36/36 testes verdes) | **Standby (criar no ClickUp via `docs/roadmap-v2-clickup.md`)** |
-| `Fase 7` | Multi-Provider LLM (Gemini/OpenAI/OpenRouter/AIMock), Memória Postgres (`@mastra/pg`), Dashboard Pro (Cross-Filter/DnD/CSV), Dark Mode & Env Vars | Concluído (`/settings`, `/api/settings/*`, `@ai-sdk/google`, `@mastra/pg`, Cross-Filter, DnD, CSV, Dark Mode + 39/39 testes verdes) | **Standby (criar no ClickUp via `docs/roadmap-v2-clickup.md`)** |
+| `Fase 7` | Multi-Provider LLM (Gemini/OpenAI/OpenRouter/AIMock), Memória Postgres (`@mastra/pg`), Dashboard Pro (Cross-Filter/DnD/CSV), Dark Mode & Env Vars | Concluído (`/settings`, `/api/settings/*`, `@ai-sdk/google`, `@mastra/pg`, Cross-Filter, DnD, CSV, Dark Mode) | **Standby (criar no ClickUp via `docs/roadmap-v2-clickup.md`)** |
+| `Fase 8 & 9` | Cron Scheduler Real, Etapa `notify` (Discord/Slack), Colunas Calculadas, RBAC + Share Links (`/share/[token]`), Gráficos Inline no Chat, Templates 1-Clique, Redesign Command Center & GitHub Actions CI | Concluído (`/api/automations/tick`, `/api/dashboards/[id]/share`, `/share/[token]`, `/api/templates/install`, `CommandCenterClient`, `.github/workflows/ci.yml` + 44/44 testes verdes) | **Standby (criar no ClickUp)** |
 
 ---
 

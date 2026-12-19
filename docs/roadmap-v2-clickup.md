@@ -116,3 +116,35 @@ Antes de criar as Fases 6 e 7, sincronizar no ClickUp:
   1. `Criar ThemeProvider e botao de alternancia Light/Dark no WorkspaceHeader`
   2. `Implementar variaveis de ambiente por workspace no API Studio e Proxy`
   3. `Revisar polish visual, acessibilidade e cobertura de testes E2E`
+
+---
+
+## Lista Nova: `Fase 8 & 9 — Produção V3, Command Center Visual & CI`
+
+### Card `8.1` — Cron Scheduler Real & Retry Automático
+- **Prioridade:** `high` | **Tags:** `cron`, `automations`, `backend`
+- **Status técnico:** Concluído (`src/server/automations/cron-scheduler.ts` + `POST /api/automations/tick`)
+
+### Card `8.2` — Etapa de Notificação (`notify`) para Discord, Slack e Webhooks
+- **Prioridade:** `high` | **Tags:** `automations`, `webhooks`, `notify`
+- **Status técnico:** Concluído (`src/mastra/workflows/runner.ts` + botão `+ Notificar` em `/automations`)
+
+### Card `8.3` — Colunas Calculadas Seguras em DataSets
+- **Prioridade:** `normal` | **Tags:** `datasets`, `analytics`, `security`
+- **Status técnico:** Concluído (`src/lib/computed-columns.ts` sem `eval` + `dataset.service.ts`)
+
+### Card `8.4` — RBAC Real & Compartilhamento Somente-Leitura de Dashboards
+- **Prioridade:** `high` | **Tags:** `rbac`, `security`, `dashboards`
+- **Status técnico:** Concluído (`src/lib/rbac.ts`, `src/server/auth/share-token.ts`, `POST /api/dashboards/[id]/share`, `/share/[token]`)
+
+### Card `9.2` — Gráficos Interativos Inline no Chat (Generative UI 2.0)
+- **Prioridade:** `high` | **Tags:** `copilotkit`, `generative-ui`, `charts`
+- **Status técnico:** Concluído (`DatasetResultCard` com alternância Gráfico/Tabela + Fixar no Dashboard)
+
+### Card `9.3` — Galeria de Templates em 1 Clique & Redesign Command Center
+- **Prioridade:** `high` | **Tags:** `ux`, `templates`, `redesign`
+- **Status técnico:** Concluído (`src/server/templates/blueprints.ts`, `POST /api/templates/install`, `CommandCenterClient` na Home)
+
+### Card `9.4` — GitHub Actions CI & Suíte de Regressão V3
+- **Prioridade:** `normal` | **Tags:** `ci`, `testing`, `vitest`
+- **Status técnico:** Concluído (`.github/workflows/ci.yml` + `tests/unit/phase8-9-production-v3.test.ts` — 44/44 testes verdes)

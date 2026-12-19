@@ -2,6 +2,26 @@
 
 Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguindo a estrutura de fases definida no ClickUp.
 
+## [Unreleased] — Fases 8 e 9: Produção V3, Command Center Visual & CI
+
+### Adicionado
+- **`8.1` Cron Scheduler Real & Retry:**
+  - `src/server/automations/cron-scheduler.ts` (`matchesCronExpression` de 5 campos + `runDueCronAutomations` com proteção por minuto e até 2 tentativas) e endpoint `POST /api/automations/tick`.
+- **`8.2` Etapa de Notificação (`notify`) nas Automações:**
+  - Suporte a webhooks Discord/Slack/genéricos via Proxy Anti-SSRF em `src/mastra/workflows/runner.ts` e botão `+ Notificar` em `/automations`.
+- **`8.3` Colunas Calculadas Seguras em DataSets:**
+  - Parser aritmético seguro sem `eval` em `src/lib/computed-columns.ts` integrado ao `fetchDatasetRows` (`src/server/services/dataset.service.ts`).
+- **`8.4` RBAC Real & Compartilhamento de Dashboards:**
+  - `assertWorkspaceRole` (`src/lib/rbac.ts`) bloqueando `viewer` (HTTP 403) em rotas de escrita (`/api/hitl/execute`, `/api/settings` PATCH, `/api/dashboards/[id]/share`, `/api/templates/install`).
+  - Tokens JWT HS256 (`src/server/auth/share-token.ts`), rota `POST /api/dashboards/[id]/share`, página pública somente-leitura `/share/[token]` e botão **Compartilhar** em `/dashboards`.
+- **`9.2` Gráficos Interativos Inline no Chat:**
+  - `DatasetResultCard` atualizado com alternância **Gráfico / Tabela** direto na bolha do chat e botão **Fixar no Dashboard**.
+- **`9.3` Galeria de Templates em 1 Clique & Redesign Command Center:**
+  - `src/server/templates/blueprints.ts` + `POST /api/templates/install` (3 blueprints completos: *Monitor de APIs*, *Central de Tarefas*, *Suite CRM*).
+  - Nova Home (`src/app/page.tsx` + `src/components/home/command-center-client.tsx`) inspirada nas referências visuais: cards de módulos ativos, Automation Hub visual horizontal, feed de Atividade Recente, faixa de Provedores IA e galeria de templates.
+- **`9.4` GitHub Actions CI & Testes:**
+  - Pipeline `.github/workflows/ci.yml` (`typecheck`, `lint`, `vitest`) e suíte `tests/unit/phase8-9-production-v3.test.ts` (44/44 testes passando).
+
 ## [Unreleased] — Fase 7: Multi-Provedor LLM, Memória Persistente & Experiência Pro
 
 ### Adicionado

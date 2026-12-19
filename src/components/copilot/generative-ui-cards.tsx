@@ -4,12 +4,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
+  BarChart3,
   CheckCircle2,
   Database,
   LayoutDashboard,
   Loader2,
   Pin,
   Sparkles,
+  Table2,
   Workflow,
   XCircle,
   Clock,
@@ -30,6 +32,7 @@ interface DatasetResultCardProps {
 
 export function DatasetResultCard({ toolName, status, result }: DatasetResultCardProps) {
   const router = useRouter();
+  const [viewMode, setViewMode] = useState<"chart" | "table">("chart");
   const [pinning, setPinning] = useState(false);
   const [pinnedInfo, setPinnedInfo] = useState<{ dashboardName: string } | null>(null);
   const [pinError, setPinError] = useState<string | null>(null);
@@ -82,10 +85,20 @@ export function DatasetResultCard({ toolName, status, result }: DatasetResultCar
         return;
       }
 
+      const widgetPayload = {
+        ...preview.suggestedWidget,
+        widgetType:
+          preview.metricValue !== undefined
+            ? "kpi"
+            : viewMode === "chart"
+              ? "bar_chart"
+              : "data_table",
+      };
+
       const widgetRes = await fetch(`/api/dashboards/${targetDashboard.id}/widgets`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(preview.suggestedWidget),
+        body: JSON.stringify(widgetPayload),
       });
 
       if (!widgetRes.ok) {
@@ -131,31 +144,93 @@ export function DatasetResultCard({ toolName, status, result }: DatasetResultCar
       ) : null}
 
       {preview.rows.length > 0 && preview.columns.length > 0 ? (
-        <div className="mt-2 max-h-40 overflow-auto rounded border border-border">
-          <table className="w-full border-collapse text-left text-[11px]">
-            <thead className="bg-muted/60">
-              <tr>
-                {preview.columns.slice(0, 4).map((col) => (
-                  <th key={col} className="px-2 py-1 font-medium text-muted-foreground">
-                    {col}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {preview.rows.map((row, idx) => (
-                <tr key={idx} className="border-t border-border">
-                  {preview.columns.slice(0, 4).map((col) => (
-                    <td key={col} className="max-w-28 truncate px-2 py-1 text-foreground">
-                      {typeof row[col] === "object" && row[col] !== null
-                        ? JSON.stringify(row[col])
-                        : String(row[col] ?? "—")}
-                    </td>
+        <div className="mt-2 flex flex-col gap-2">
+          <div className="flex items-center justify-end gap-1">
+            <button
+              type="button"
+              onClick={() => setViewMode("chart")}
+              className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                viewMode === "chart"
+                  ? "bg-indigo-600 text-white"
+                  : "bg-muted text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <BarChart3 className="h-3 w-3" />
+              Gráfico
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("table")}
+              className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                viewMode === "table"
+                  ? "bg-indigo-600 text-white"
+                  : "bg-muted text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Table2 className="h-3 w-3" />
+              Tabela
+            </button>
+          </div>
+
+          {viewMode === "chart" ? (
+            <div className="flex flex-col gap-1.5 rounded-md border border-border bg-muted/30 p-2">
+              {(() => {
+                const labelKey = preview.suggestedWidget.config.xAxisKey ?? preview.columns[0]!;
+                const valKey = preview.suggestedWidget.config.valueKey ?? preview.columns[0]!;
+                const bars = preview.rows.map((row, idx) => {
+                  const rawNum = Number(row[valKey]);
+                  return {
+                    label: String(row[labelKey] ?? `#${idx + 1}`),
+                    value: Number.isFinite(rawNum) ? Math.abs(rawNum) : idx + 1,
+                  };
+                });
+                const maxVal = Math.max(...bars.map((b) => b.value), 1);
+                return bars.map((bar, idx) => (
+                  <div key={`${bar.label}-${idx}`} className="flex flex-col gap-0.5">
+                    <div className="flex justify-between text-[10px]">
+                      <span className="max-w-36 truncate font-medium text-foreground">
+                        {bar.label}
+                      </span>
+                      <span className="font-mono text-muted-foreground">{bar.value}</span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
+                        style={{ width: `${Math.max(8, Math.round((bar.value / maxVal) * 100))}%` }}
+                      />
+                    </div>
+                  </div>
+                ));
+              })()}
+            </div>
+          ) : (
+            <div className="max-h-40 overflow-auto rounded border border-border">
+              <table className="w-full border-collapse text-left text-[11px]">
+                <thead className="bg-muted/60">
+                  <tr>
+                    {preview.columns.slice(0, 4).map((col) => (
+                      <th key={col} className="px-2 py-1 font-medium text-muted-foreground">
+                        {col}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {preview.rows.map((row, idx) => (
+                    <tr key={idx} className="border-t border-border">
+                      {preview.columns.slice(0, 4).map((col) => (
+                        <td key={col} className="max-w-28 truncate px-2 py-1 text-foreground">
+                          {typeof row[col] === "object" && row[col] !== null
+                            ? JSON.stringify(row[col])
+                            : String(row[col] ?? "—")}
+                        </td>
+                      ))}
+                    </tr>
                   ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       ) : null}
 

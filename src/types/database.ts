@@ -39,9 +39,19 @@ export interface DatasetSemanticColumn {
   isHidden?: boolean;
 }
 
+export interface ComputedColumnDefinition {
+  /** Identificador único da coluna gerada nas linhas tabulares. */
+  key: string;
+  /** Rótulo amigável exibido em tabelas, gráficos e tooltips. */
+  label: string;
+  /** Expressão aritmética segura (+, -, *, /, parênteses e chaves de coluna). */
+  expression: string;
+}
+
 export interface DatasetSemanticLayer {
   businessSummary: string;
   columns: DatasetSemanticColumn[];
+  computedColumns?: ComputedColumnDefinition[];
 }
 
 export interface DashboardGlobalFilter {
@@ -88,7 +98,7 @@ export interface WidgetActionConfig {
 export interface WorkflowStepDefinition {
   id: string;
   name: string;
-  type: "dataset_read" | "api_call" | "llm_transform" | "condition";
+  type: "dataset_read" | "api_call" | "llm_transform" | "condition" | "notify";
   targetId?: string;
   config: Record<string, unknown>;
 }

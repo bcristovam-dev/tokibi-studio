@@ -3,6 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { apiConnections, datasets, type Dataset } from "@/db/schema";
 import { AppError, ValidationError } from "@/lib/errors";
+import { applyComputedColumns } from "@/lib/computed-columns";
 import { inferJsonSchema } from "@/server/datasets/schema-inference";
 import {
   buildDefaultSemanticLayer,
@@ -226,7 +227,10 @@ export async function fetchDatasetRows(
     dataset.cachedAt.getTime() + ttlMs > now;
 
   if (cacheIsValid) {
-    const rows = dataset.cachedData as TabularRow[];
+    const rows = applyComputedColumns(
+      dataset.cachedData as TabularRow[],
+      dataset.semanticLayer.computedColumns,
+    ) as TabularRow[];
     return {
       dataset,
       rows,
@@ -268,7 +272,11 @@ export async function fetchDatasetRows(
     authInjection,
   });
 
-  const rows = extractTabularRows(proxyResult.data, dataset.rootPath);
+  const rawRows = extractTabularRows(proxyResult.data, dataset.rootPath);
+  const rows = applyComputedColumns(
+    rawRows,
+    dataset.semanticLayer.computedColumns,
+  ) as TabularRow[];
   const inferredSchema = inferJsonSchema(rows) as unknown as Record<string, unknown>;
   const nextSemanticLayer =
     dataset.semanticLayer.columns.length > 0

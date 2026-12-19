@@ -153,6 +153,49 @@ async function runSingleStep(
     };
   }
 
+  if (step.type === "notify") {
+    const webhookUrl =
+      typeof step.config.webhookUrl === "string" ? step.config.webhookUrl.trim() : "";
+    if (!webhookUrl) {
+      throw new Error(`Etapa '${step.name}' não possui webhookUrl de notificação configurado.`);
+    }
+
+    const template =
+      typeof step.config.message === "string" && step.config.message.trim()
+        ? step.config.message.trim()
+        : "Alerta Tokibi Studio";
+
+    const summaryText =
+      typeof previousOutput.aiSummary === "string"
+        ? previousOutput.aiSummary
+        : typeof previousOutput.totalRows === "number"
+          ? `${previousOutput.totalRows} registros processados.`
+          : "Workflow concluído.";
+
+    const formattedMessage = `[Tokibi Studio] ${template}\n${summaryText}`;
+
+    const res = await executeSafeProxyRequest({
+      method: "POST",
+      url: webhookUrl,
+      headers: [{ key: "Content-Type", value: "application/json", enabled: true }],
+      body: {
+        content: formattedMessage,
+        text: formattedMessage,
+        source: "tokibi-studio",
+        totalRows: previousOutput.totalRows ?? null,
+      },
+      timeoutMs: 10_000,
+    });
+
+    return {
+      output: {
+        ...previousOutput,
+        notifyStatus: res.status,
+      },
+      summary: `Notificação enviada via webhook → HTTP ${res.status} (${res.durationMs}ms).`,
+    };
+  }
+
   // llm_transform: usa LLM_BASE_URL (incluindo AIMock) se configurado, ou síntese determinística local
   const prompt =
     typeof step.config.prompt === "string" && step.config.prompt.trim()

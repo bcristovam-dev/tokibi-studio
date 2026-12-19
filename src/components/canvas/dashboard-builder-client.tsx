@@ -9,6 +9,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Share2,
   Sparkles,
   Trash2,
   X,
@@ -96,6 +97,8 @@ export function DashboardBuilderClient({
 
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [shareUrlCopied, setShareUrlCopied] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const activeDashboard = useMemo(
@@ -528,6 +531,25 @@ export function DashboardBuilderClient({
     });
   }
 
+  async function handleShareDashboard() {
+    if (!activeDashboardId) return;
+    setSharing(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/dashboards/${activeDashboardId}/share`, { method: "POST" });
+      const data = (await res.json()) as { sharePath?: string; error?: string };
+      if (!res.ok || !data.sharePath) {
+        setErrorMsg(data.error ?? "Não foi possível gerar link de compartilhamento.");
+        return;
+      }
+      const fullUrl = `${window.location.origin}${data.sharePath}`;
+      await navigator.clipboard?.writeText(fullUrl).catch(() => {});
+      setShareUrlCopied(fullUrl);
+    } finally {
+      setSharing(false);
+    }
+  }
+
   async function handleRefreshAllDatasets() {
     setRefreshing(true);
     try {
@@ -611,6 +633,20 @@ export function DashboardBuilderClient({
 
               <Button
                 size="sm"
+                variant="outline"
+                disabled={!activeDashboardId || sharing}
+                onClick={() => void handleShareDashboard()}
+              >
+                {sharing ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Share2 className="h-3.5 w-3.5" />
+                )}
+                Compartilhar
+              </Button>
+
+              <Button
+                size="sm"
                 disabled={!activeDashboardId}
                 onClick={() => setShowAddWidget((v) => !v)}
               >
@@ -619,6 +655,26 @@ export function DashboardBuilderClient({
               </Button>
             </div>
           </div>
+
+          {shareUrlCopied ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-400">
+              <span className="truncate">
+                Link somente-leitura (7 dias) copiado:{" "}
+                <a href={shareUrlCopied} target="_blank" rel="noreferrer" className="underline">
+                  {shareUrlCopied}
+                </a>
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-6 text-[11px]"
+                onClick={() => setShareUrlCopied(null)}
+              >
+                Fechar
+              </Button>
+            </div>
+          ) : null}
 
           {showNewDashboard ? (
             <form

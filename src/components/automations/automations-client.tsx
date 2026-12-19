@@ -196,6 +196,15 @@ export function AutomationsClient({
         type: "llm_transform",
         config: { prompt: "Resuma o resultado das etapas anteriores." },
       },
+      notify: {
+        id,
+        name: "Notificar Webhook (Discord/Slack)",
+        type: "notify",
+        config: {
+          webhookUrl: "",
+          message: "Resumo automático do Tokibi Studio",
+        },
+      },
     };
     setSteps((prev) => [...prev, defaults[type]]);
   }
@@ -496,6 +505,9 @@ export function AutomationsClient({
                   <Button size="sm" variant="outline" onClick={() => addStep("llm_transform")}>
                     + Síntese IA
                   </Button>
+                  <Button size="sm" variant="outline" onClick={() => addStep("notify")}>
+                    + Notificar
+                  </Button>
                 </div>
               </div>
 
@@ -571,6 +583,22 @@ export function AutomationsClient({
                         )
                       }
                       placeholder="minRows"
+                      className="h-8 rounded-md border border-border bg-background px-2 text-xs"
+                    />
+                  ) : step.type === "notify" ? (
+                    <input
+                      type="url"
+                      value={String(step.config.webhookUrl ?? "")}
+                      onChange={(e) =>
+                        setSteps((prev) =>
+                          prev.map((s, i) =>
+                            i === idx
+                              ? { ...s, config: { ...s.config, webhookUrl: e.target.value } }
+                              : s,
+                          ),
+                        )
+                      }
+                      placeholder="https://discord.com/api/webhooks/..."
                       className="h-8 rounded-md border border-border bg-background px-2 text-xs"
                     />
                   ) : (
