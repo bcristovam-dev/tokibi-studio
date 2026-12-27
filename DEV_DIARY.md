@@ -18,7 +18,9 @@ Registro cronológico de decisões técnicas, aprendizados, obstáculos encontra
 ### Verificações
 - `tsc --noEmit` e ESLint sem erros.
 - Testes executados fora do Vitest, com um executor compatível sobre `node:test`, porque os binários instalados são do Windows. Os de integração rodaram em um PostgreSQL 16 temporário, com as duas migrations aplicadas.
-- **Não executados:** `npm test` com o Vitest, `npm run build`, o app no navegador e os workflows no GitHub.
+- `npm run build` concluído no Windows.
+- `npm test` no Windows, com o Docker desligado: os testes sem banco passaram, exceto `phase10-personal-assistant.test.ts`, que não carregava o `.env`. Corrigido com `dotenv/config`.
+- **Pendentes:** `npm test` com o PostgreSQL ligado, o app no navegador e os workflows no GitHub.
 
 ---
 
