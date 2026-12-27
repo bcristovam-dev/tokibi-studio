@@ -118,6 +118,20 @@ export interface AutomationStepState {
   error?: string;
 }
 
+/** Escrita de uma automação parada à espera de uma pessoa, com o necessário para retomar. */
+export interface PendingAutomationApproval {
+  stepIndex: number;
+  stepId: string;
+  connectionId: string;
+  connectionName: string;
+  /** Hash do destino no momento do pedido. */
+  connectionFingerprint: string;
+  request: { method: string; url: string; body?: unknown };
+  definition: WorkflowDefinition;
+  resumeOutput: Record<string, unknown>;
+  requestedAt: string;
+}
+
 export interface AuditRequestSnapshot {
   method?: string;
   url?: string;

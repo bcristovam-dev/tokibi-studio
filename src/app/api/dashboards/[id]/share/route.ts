@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AppError } from "@/lib/errors";
-import { assertWorkspaceRole } from "@/lib/rbac";
+import { assertWorkspaceRole, EDITOR_ROLES } from "@/lib/rbac";
 import { createDashboardShareToken } from "@/server/auth/share-token";
 import { getWorkspaceDashboard } from "@/server/services/dashboard.service";
 import { getAuthSession } from "@/server/services/workspace.service";
@@ -25,7 +25,7 @@ export async function POST(
 
     assertWorkspaceRole(
       session.activeWorkspace.role,
-      ["owner", "editor"],
+      EDITOR_ROLES,
       "compartilhar dashboards externamente",
     );
 

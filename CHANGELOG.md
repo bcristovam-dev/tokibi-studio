@@ -1,10 +1,25 @@
 # Changelog — Tokibi Studio
 
-Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguindo a estrutura de fases definida no ClickUp.
+Mudanças relevantes do projeto, das mais recentes para as mais antigas. A versão segue o `package.json`. [Procedimento de versionamento](docs/versionamento.md)
 
-## [Unreleased] — Fases 8 e 9: Produção V3, Command Center Visual & CI
+## [0.2.0] - Em desenvolvimento
 
-### Adicionado
+- O Tokibi Assistant agora lembra de você, e a tela Memória permite ver, corrigir e apagar o que ele guardou.
+- As automações agendadas disparam sozinhas enquanto o servidor está ligado, no fuso horário do servidor. `TOKIBI_SCHEDULER=off` desliga.
+- Uma automação que escreve em uma API para e espera aprovação em **Automações**. Aprovar continua de onde parou; rejeitar cancela sem chamar a API.
+- A etapa de IA das automações usa o provedor escolhido em **Configurações** e mostra um erro quando não há nenhum. Antes, devolvia um texto pronto como se tivesse funcionado.
+- Uma automação agendada não se repete quando já enviou uma escrita ou notificação.
+- Quem tem perfil `viewer` não cria, altera nem executa automações pela tela. O perfil `admin` passa a poder editar.
+- O app recusa a chave de exemplo do cofre em produção.
+- O repositório ganha README, licença, política de segurança, Dependabot, CodeQL, Gitleaks e testes de integração no CI.
+
+**Para atualizar:** rode `npm run db:migrate`, que cria a tabela `assistant_memories`.
+
+## [0.1.0] - Não publicada
+
+### Fases 8 e 9: Produção V3, Command Center Visual & CI
+
+#### Adicionado
 - **`8.1` Cron Scheduler Real & Retry:**
   - `src/server/automations/cron-scheduler.ts` (`matchesCronExpression` de 5 campos + `runDueCronAutomations` com proteção por minuto e até 2 tentativas) e endpoint `POST /api/automations/tick`.
 - **`8.2` Etapa de Notificação (`notify`) nas Automações:**
@@ -22,9 +37,9 @@ Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguin
 - **`9.4` GitHub Actions CI & Testes:**
   - Pipeline `.github/workflows/ci.yml` (`typecheck`, `lint`, `vitest`) e suíte `tests/unit/phase8-9-production-v3.test.ts` (44/44 testes passando).
 
-## [Unreleased] — Fase 7: Multi-Provedor LLM, Memória Persistente & Experiência Pro
+### Fase 7: Multi-Provedor LLM, Memória Persistente & Experiência Pro
 
-### Adicionado
+#### Adicionado
 - **`7.1` Seletor Multi-Provedor LLM & Tela `/settings`:**
   - `@ai-sdk/google` integrado em `src/mastra/model.ts` com roteamento dinâmico (`auto`, `gemini`, `chatgpt_oauth`, `openai`, `openrouter`, `aimock`).
   - Persistência cifrada em **AES-256-GCM** na coluna `workspaces.settings` (`src/server/services/settings.service.ts`), rotas `/api/settings` e `/api/settings/test-llm` e tela `/settings` (`SettingsClient`).
@@ -37,9 +52,9 @@ Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguin
   - Editor de variáveis `{{CHAVE}}` em `/settings` com interpolação automática em URLs, headers e query params no Proxy Anti-SSRF (`/api/proxy`).
   - Suíte unitária `tests/unit/phase7-pro-features.test.ts` (39/39 testes passando).
 
-## [Unreleased] — Fase 6: CopilotKit Avançado, Generative UI Rica & CoAgents
+### Fase 6: CopilotKit Avançado, Generative UI Rica & CoAgents
 
-### Adicionado
+#### Adicionado
 - **`6.1` Generative UI Rica no Chat com "Fixar no Dashboard":**
   - `src/lib/generative-ui.ts` e `src/components/copilot/generative-ui-cards.tsx` (`DatasetResultCard`, `CreatedResourceCard`, `AutomationRunCard`).
   - Renderizadores `useRenderToolCall` (`create-dashboard`, `add-widget-to-dashboard`, `create-automation`, `run-automation`) e `useDefaultTool` para `dataset_read_*` com mini-tabela/KPI inline e botão **"Fixar no Dashboard"** em 1 clique.
@@ -54,9 +69,9 @@ Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguin
   - `src/server/datasets/semantic-suggester.ts` + `POST /api/datasets/[id]/suggest-semantics` + botão **"Preencher Camada Semântica com IA"** no `/datasets` (com fallback heurístico determinístico PT-BR).
   - Suíte unitária `tests/unit/phase6-copilot-advanced.test.ts` (36/36 testes passando).
 
-## [Unreleased] — Fase 0: Fundação, Arquitetura & Setup
+### Fase 0: Fundação, Arquitetura & Setup
 
-### Adicionado
+#### Adicionado
 - **`0.1` Arquitetura e Modelagem do Banco (`docs/`):**
   - Documentação oficial em `docs/README.md`, `docs/architecture.md`, `docs/project-structure.md` e `docs/database-schema.md`.
   - Diagramas Mermaid de arquitetura, fluxos de dados (Proxy Anti-SSRF, DataSets/Tools, AG-UI, HITL, Workflows) e DER das 11 tabelas PostgreSQL.
@@ -84,9 +99,9 @@ Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguin
   - Tela `/login` (Entrar / Criar conta), `WorkspaceHeader` (seletor + criação de workspace + logout) e isolamento estrito de `activeWorkspaceId` no `RequestContext` do Mastra (`getWorkspaceSummaryTool`).
   - Suíte de testes de autenticação e isolamento multi-tenant em `tests/integration/auth-workspace.test.ts` (9/9 testes passando).
 
-## [Unreleased] — Fase 1: API Studio, Proxy Anti-SSRF & Cofre de Credenciais
+### Fase 1: API Studio, Proxy Anti-SSRF & Cofre de Credenciais
 
-### Adicionado
+#### Adicionado
 - **Cofre de Credenciais AES-256-GCM (`src/server/vault/`):**
   - Criptografia autenticada com IV aleatório único de 12 bytes e `authTag` de 16 bytes usando `TOKIBI_VAULT_KEY`, com injeção em memória (`bearer`, `api_key_header`, `api_key_query`, `basic`, `custom_headers`) sem exposição de segredos ao frontend.
   - Serviço multi-tenant `src/server/services/credential.service.ts` e rotas `/api/credentials` e `/api/credentials/[id]`.
@@ -100,9 +115,9 @@ Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguin
   - CRUD completo de conexões (`/api/connections`, `/api/connections/[id]`) e UI estilo Postman em `src/app/api-studio/page.tsx` + `src/components/api-studio/api-studio-client.tsx` (Params, Headers, Body JSON, seletor de credencial, gerenciador do Cofre, Importar cURL e visualização de resposta + Schema Inferido).
   - Suíte unitária em `tests/unit/phase1-api-studio.test.ts` (15/15 testes passando no total).
 
-## [Unreleased] — Fase 2: DataSets, Camada Semântica & Dynamic Tool Registry
+### Fase 2: DataSets, Camada Semântica & Dynamic Tool Registry
 
-### Adicionado
+#### Adicionado
 - **Extração Tabular, Filtros & Cache TTL (`src/server/datasets/` e `dataset.service.ts`):**
   - `tabular-extractor.ts`: navegação por `rootPath` (JSONPath), inferência de camada semântica inicial, filtros/busca/ordenação (`queryTabularRows`) e agregações (`count`, `sum`, `avg`, `min`, `max`).
   - `dataset.service.ts`: CRUD multi-tenant de DataSets com cache TTL no PostgreSQL (`cachedData`/`cachedAt`) e suporte a `forceRefresh`.
@@ -114,9 +129,9 @@ Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguin
   - Interface completa em `src/app/datasets/page.tsx` + `src/components/datasets/datasets-client.tsx` (editor semântico, preview tabular com badge `CACHE HIT/MISS`, e painel ao vivo de Read vs. Write Tools).
   - Suíte de testes em `tests/unit/phase2-datasets-tools.test.ts`.
 
-## [Unreleased] — Fase 3: Construtor de Dashboards com Generative UI (CopilotKit + AG-UI)
+### Fase 3: Construtor de Dashboards com Generative UI (CopilotKit + AG-UI)
 
-### Adicionado
+#### Adicionado
 - **Motor de Analytics & Serviço de Dashboards (`src/lib/dashboard-analytics.ts`, `dashboard.service.ts`):**
   - Filtros globais (`applyGlobalFilters`), cálculo/formatação de KPIs (`computeKpiValue`) e agrupamento de séries para gráficos (`buildChartSeries`).
   - CRUD multi-tenant de dashboards e widgets em `/api/dashboards`, `/api/dashboards/[id]`, `/api/dashboards/[id]/widgets` e `/api/dashboards/[id]/widgets/[widgetId]`.
@@ -126,9 +141,9 @@ Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguin
   - `src/app/dashboards/page.tsx` + `src/components/canvas/dashboard-builder-client.tsx` integrando `useCoAgent`, `useCopilotReadable` e `useCopilotAction` (`addDashboardWidget` com card Generative UI inline, `setDashboardFilter` e `removeDashboardWidget`).
   - Suíte unitária em `tests/unit/phase3-dashboards.test.ts`.
 
-## [Unreleased] — Fase 4: Ferramenta Interna, Human-in-the-Loop (HITL) & Auditoria
+### Fase 4: Ferramenta Interna, Human-in-the-Loop (HITL) & Auditoria
 
-### Adicionado
+#### Adicionado
 - **Log de Auditoria Imutável (`src/server/audit/audit-logger.ts`):**
   - Escrita append-only em `audit_logs` com `sanitizeAuditSnapshot` redigindo recursivamente headers, query params e campos sensíveis (`Authorization`, `X-Api-Key`, `password`, `token`, `secret`).
 - **Executor HITL (`src/server/services/hitl.service.ts` + `/api/hitl/execute` + `/api/audit`):**
@@ -139,9 +154,9 @@ Todas as mudanças relevantes do projeto são documentadas neste arquivo, seguin
   - `src/app/audit/page.tsx` + `src/components/audit/audit-console-client.tsx` com executor HITL, criador rápido de conexão POST demo e visualização filtrável dos `audit_logs` com snapshot redigido expansível.
   - Suíte unitária em `tests/unit/phase4-hitl-audit.test.ts`.
 
-## [Unreleased] — Fase 5: Automações Multi-Etapas, CoAgents & Chaos Testing
+### Fase 5: Automações Multi-Etapas, CoAgents & Chaos Testing
 
-### Adicionado
+#### Adicionado
 - **Motor de Workflows Multi-Etapas (`src/mastra/workflows/runner.ts` e `automation.service.ts`):**
   - Encadeamento de etapas `dataset_read`, `condition`, `api_call` (via Proxy Anti-SSRF + Cofre) e `llm_transform` (compatível com AIMock/OpenAI) com persistência de execuções em `automation_runs` e registro em `audit_logs`.
   - Suporte a gatilhos `manual`, `cron` (validação 5 campos) e `webhook` (segredo armazenado via hash SHA-256 com verificação em tempo constante `timingSafeEqual`).

@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type {
   AutomationStepState,
+  PendingAutomationApproval,
   WorkflowDefinition,
   WorkflowStepDefinition,
 } from "@/types/database";
@@ -59,7 +60,7 @@ interface AutomationsClientProps {
 
 interface LiveStreamEvent {
   runId?: string;
-  status: "running" | "succeeded" | "failed";
+  status: "running" | "waiting_hitl" | "succeeded" | "failed";
   stepsState?: AutomationStepState[];
   outputSummary?: Record<string, unknown>;
   errorMessage?: string;
@@ -118,6 +119,7 @@ export function AutomationsClient({
   );
 
   const [busy, setBusy] = useState(false);
+  const [decidingRunId, setDecidingRunId] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
   const [liveProgress, setLiveProgress] = useState<LiveStreamEvent | null>(null);
   const [newWebhookSecret, setNewWebhookSecret] = useState<string | null>(null);
@@ -270,6 +272,38 @@ export function AutomationsClient({
     }
   }
 
+  /** Aprova ou rejeita a escrita pendente e recarrega o histórico. */
+  async function handleDecision(runId: string, decision: "approved" | "rejected") {
+    setDecidingRunId(runId);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const res = await fetch(`/api/automations/runs/${runId}/decision`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ decision }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        run?: AutomationRunItem;
+        error?: string;
+      };
+      if (!res.ok || !data.run) {
+        setErrorMsg(data.error ?? "Não foi possível registrar a decisão.");
+        return;
+      }
+      const updated = data.run;
+      setRuns((prev) => prev.map((run) => (run.id === updated.id ? updated : run)));
+      setLiveProgress(null);
+      if (updated.status === "failed") {
+        setErrorMsg(updated.errorMessage ?? "A execução falhou depois da aprovação.");
+      } else {
+        setSuccessMsg(decision === "approved" ? "Escrita aprovada." : "Escrita rejeitada.");
+      }
+    } finally {
+      setDecidingRunId(null);
+    }
+  }
+
   async function handleRunNow() {
     if (!selectedId) {
       setErrorMsg("Salve a automação antes de executar.");
@@ -401,7 +435,12 @@ export function AutomationsClient({
                   )}
                   Executar Agora
                 </Button>
-                <Button size="sm" variant="secondary" disabled={busy} onClick={() => void handleSave()}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => void handleSave()}
+                >
                   <Save className="h-3.5 w-3.5" />
                   Salvar
                 </Button>
@@ -435,9 +474,7 @@ export function AutomationsClient({
                 <label className="text-xs font-medium">Gatilho (Trigger)</label>
                 <select
                   value={triggerType}
-                  onChange={(e) =>
-                    setTriggerType(e.target.value as "manual" | "cron" | "webhook")
-                  }
+                  onChange={(e) => setTriggerType(e.target.value as "manual" | "cron" | "webhook")}
                   className="h-9 rounded-md border border-border bg-background px-2.5 text-xs"
                 >
                   <option value="manual">Manual (UI / API)</option>
@@ -641,9 +678,7 @@ export function AutomationsClient({
           <Card>
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-sm">
-                  Progresso em Tempo Real (CoAgents Stream)
-                </CardTitle>
+                <CardTitle className="text-sm">Progresso em Tempo Real (CoAgents Stream)</CardTitle>
                 <Badge
                   variant={
                     liveProgress.status === "succeeded"
@@ -691,27 +726,63 @@ export function AutomationsClient({
               <CardTitle className="text-sm">Histórico de Execuções ({runs.length})</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
-              {runs.map((run) => (
-                <div
-                  key={run.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-xs"
-                >
-                  <div className="flex items-center gap-2">
-                    <Badge variant={run.status === "succeeded" ? "secondary" : "outline"}>
-                      {run.status}
-                    </Badge>
-                    <code className="text-[11px] text-muted-foreground">
-                      {run.triggeredBy}
-                    </code>
+              {runs.map((run) => {
+                const pending =
+                  run.status === "waiting_hitl"
+                    ? (run.outputSummary?.pendingApproval as PendingAutomationApproval | undefined)
+                    : undefined;
+                return (
+                  <div
+                    key={run.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-xs"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Badge variant={run.status === "succeeded" ? "secondary" : "outline"}>
+                        {run.status}
+                      </Badge>
+                      <code className="text-[11px] text-muted-foreground">{run.triggeredBy}</code>
+                      <span className="text-[11px] text-muted-foreground">
+                        ({run.stepsState.length} etapas)
+                      </span>
+                    </div>
                     <span className="text-[11px] text-muted-foreground">
-                      ({run.stepsState.length} etapas)
+                      {new Date(run.startedAt).toLocaleString("pt-BR")}
                     </span>
+                    {pending ? (
+                      <div className="flex w-full flex-col gap-2 border-t border-border pt-2">
+                        <span className="font-medium">
+                          Aprovar esta escrita em “{pending.connectionName}”?
+                        </span>
+                        <code className="break-all text-[11px]">
+                          {pending.request.method} {pending.request.url}
+                        </code>
+                        {pending.request.body !== undefined ? (
+                          <pre className="max-h-48 overflow-auto rounded bg-muted p-2 text-[11px]">
+                            {JSON.stringify(pending.request.body, null, 2)}
+                          </pre>
+                        ) : null}
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            disabled={decidingRunId !== null}
+                            onClick={() => void handleDecision(run.id, "approved")}
+                          >
+                            Aprovar e continuar
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={decidingRunId !== null}
+                            onClick={() => void handleDecision(run.id, "rejected")}
+                          >
+                            Rejeitar
+                          </Button>
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
-                  <span className="text-[11px] text-muted-foreground">
-                    {new Date(run.startedAt).toLocaleString("pt-BR")}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </CardContent>
           </Card>
         ) : null}

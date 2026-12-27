@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/** Chave de exemplo que já foi pública no repositório. Aceita só em desenvolvimento e nos testes. */
+const PUBLIC_EXAMPLE_VAULT_KEY = "0123456789abcdef".repeat(4);
+
 const serverEnvSchema = z.object({
   DATABASE_URL: z.string().url("DATABASE_URL deve ser uma URL PostgreSQL válida"),
   TOKIBI_VAULT_KEY: z
@@ -26,6 +29,14 @@ export function getServerEnv(): ServerEnv {
       .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
       .join("; ");
     throw new Error(`Configuração de ambiente inválida: ${details}`);
+  }
+
+  if (
+    parsed.data.NODE_ENV === "production" &&
+    process.env.NEXT_PHASE !== "phase-production-build" &&
+    parsed.data.TOKIBI_VAULT_KEY.toLowerCase() === PUBLIC_EXAMPLE_VAULT_KEY
+  ) {
+    throw new Error("TOKIBI_VAULT_KEY usa a chave pública de exemplo. Gere uma chave própria.");
   }
 
   cachedEnv = parsed.data;

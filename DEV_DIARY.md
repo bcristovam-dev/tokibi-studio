@@ -4,6 +4,26 @@ Registro cronológico de decisões técnicas, aprendizados, obstáculos encontra
 
 ---
 
+## 2026-12-27 — Versão 0.2.0: assistente pessoal e repositório público
+
+### O que fizemos
+- **Memória pessoal:** tabela `assistant_memories`, tools `remember-fact` e `forget-fact`, rotas `/api/memories` e tela `/memory`.
+- **Automações:** agendador em `src/instrumentation.ts`, pausa para aprovação e retomada em `src/mastra/workflows/runner.ts`, e IA do workspace em `src/server/llm/workflow-llm.ts`.
+- **Repositório:** README, licença proprietária, políticas, Dependabot, CodeQL, Gitleaks e CI com PostgreSQL. Versionamento adaptado do Tokibi Desktop.
+
+### Decisões
+- A memória usa tabela própria em vez do `@mastra/memory`. O pacote não pôde ser instalado nesta sessão, sem acesso ao npm, e a tabela já permite ver, corrigir e apagar. O histórico de conversas continua sem persistência.
+- A aprovação guarda um hash do destino. Se a conexão mudar depois do pedido, a escrita é recusada.
+
+### Verificações
+- `tsc --noEmit` e ESLint sem erros.
+- Testes executados fora do Vitest, com um executor compatível sobre `node:test`, porque os binários instalados são do Windows. Os de integração rodaram em um PostgreSQL 16 temporário, com as duas migrations aplicadas.
+- `npm run build` concluído no Windows.
+- `npm test` no Windows, com o Docker desligado: os testes sem banco passaram, exceto `phase10-personal-assistant.test.ts`, que não carregava o `.env`. Corrigido com `dotenv/config`.
+- **Pendentes:** `npm test` com o PostgreSQL ligado, o app no navegador e os workflows no GitHub.
+
+---
+
 ## 2026-12-17 — Fundação (Fase 0 Completa: Cards `0.1`, `0.2`, `0.3`, `0.3.1`, `0.4` e `0.5`)
 
 ### O que fizemos

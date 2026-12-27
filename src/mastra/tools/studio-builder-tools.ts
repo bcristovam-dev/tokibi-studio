@@ -283,7 +283,7 @@ export const createAutomationTool = createTool({
 export const runAutomationTool = createTool({
   id: "run-automation",
   description:
-    "Executa imediatamente uma automação multi-etapas (workflow) do workspace ativo, persistindo a execução em automation_runs e audit_logs e retornando o progresso etapa a etapa.",
+    "Executa imediatamente uma automação multi-etapas (workflow) do workspace ativo, persistindo a execução em automation_runs e audit_logs e retornando o progresso etapa a etapa. Etapas de escrita param com status waiting_hitl até uma pessoa aprovar em /automations.",
   inputSchema: z.object({
     automationIdOrName: z
       .string()
@@ -323,6 +323,7 @@ export const runAutomationTool = createTool({
       triggeredBy: `copilot:${auth.userId}`,
       actorUserId: auth.userId,
       definition: target.workflowDefinition,
+      llmContext: context?.requestContext,
     });
 
     return {

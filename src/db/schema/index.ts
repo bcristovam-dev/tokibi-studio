@@ -7,3 +7,4 @@ export * from "./datasets";
 export * from "./dashboards";
 export * from "./automations";
 export * from "./audit-logs";
+export * from "./assistant-memories";

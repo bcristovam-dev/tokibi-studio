@@ -2,37 +2,71 @@ name: Tokibi Studio CI
 
 on:
   push:
-    branches: [main, bcristovam-dev]
-  pull_request:
     branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   quality:
-    name: Typecheck, Lint & Unit/Integration Tests
-    runs-on: ubuntu-latest
+    name: Qualidade, testes e build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: tokibi
+          POSTGRES_PASSWORD: tokibi_ci
+          POSTGRES_DB: tokibi_studio
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U tokibi -d tokibi_studio"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Valores descartáveis, usados só pelo banco temporário deste job.
+    env:
+      DATABASE_URL: postgresql://tokibi:tokibi_ci@127.0.0.1:5433/tokibi_studio
+      TOKIBI_VAULT_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      NEXT_TELEMETRY_DISABLED: "1"
+      COPILOTKIT_TELEMETRY_DISABLED: "true"
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: "npm"
+          cache: npm
 
-      - name: Install dependencies
+      - name: Conferir versões
+        run: npm run version:check
+
+      - name: Instalar dependências
         run: npm ci
 
-      - name: TypeScript typecheck
+      - name: Typecheck
         run: npm run typecheck
 
       - name: ESLint
         run: npm run lint
 
-      - name: Run unit & AIMock tests
-        env:
-          DATABASE_URL: postgresql://tokibi:tokibi_dev_password@127.0.0.1:5433/tokibi_studio
-          TOKIBI_VAULT_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-          TOKIBI_SESSION_SECRET: "ci-tokibi-session-secret-minimum-32-chars-value"
-        run: npx vitest run tests/unit/ tests/integration/aimock.test.ts
+      - name: Aplicar migrations
+        run: npm run db:migrate
+
+      - name: Testes unitários e de integração
+        run: npm test
+
+      - name: Build
+        run: npm run build

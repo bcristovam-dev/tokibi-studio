@@ -1,6 +1,6 @@
 {
   "name": "tokibi-studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack -H 127.0.0.1",
@@ -13,6 +13,8 @@
     "aimock": "tsx tests/aimock/server.ts",
     "test": "vitest run",
     "test:watch": "vitest",
+    "version:check": "node scripts/studio-version.mjs check",
+    "version:bump": "node scripts/studio-version.mjs bump",
     "db:up": "docker compose -f docker/docker-compose.yml up -d",
     "db:down": "docker compose -f docker/docker-compose.yml down",
     "db:generate": "drizzle-kit generate",

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
-import { assertWorkspaceRole } from "@/lib/rbac";
+import { assertWorkspaceRole, EDITOR_ROLES } from "@/lib/rbac";
 import {
   getWorkspaceSettingsPublic,
   updateWorkspaceSettings,
@@ -46,7 +46,7 @@ export async function PATCH(req: NextRequest) {
     }
     assertWorkspaceRole(
       session.activeWorkspace.role,
-      ["owner", "editor"],
+      EDITOR_ROLES,
       "alterar configurações de IA ou variáveis do workspace",
     );
     const body: unknown = await req.json();

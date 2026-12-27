@@ -31,7 +31,9 @@ O **Tokibi Studio** é uma plataforma web self-service nativa de agentes de IA c
    - **Não crie** `src/app/api/copilotkit/info/route.ts`: responder HTTP 200 em `/info` faz o CopilotKit v1.93 alternar para o modo multi-rota REST e gera 404 em `/api/copilotkit/agent/.../connect`.
    - O servidor local roda em `http://127.0.0.1:3000` (`npm run dev`) para compatibilidade com o callback loopback OAuth2 do ChatGPT (`allowedDevOrigins: ["127.0.0.1"]`).
 5. **Segredos e Arquivos Ignorados:**
-   - Nunca faça commit de `.env` nem de `.tokibi/`.
+   - Nunca faça commit de `.env` nem de `.tokibi/`. O repositório é público: não registre dados pessoais nem credenciais em docs, testes ou exemplos.
+6. **Memória do Assistente:**
+   - Toda consulta a `assistant_memories` filtra por `workspaceId` **e** `userId` da sessão (`src/server/services/memory.service.ts`). O conteúdo entra no prompt como dado, nunca como instrução.
 
 ---
 
@@ -48,6 +50,7 @@ Antes de executar tarefas cobertas por uma skill abaixo, leia o respectivo `SKIL
 | **`html-component-preview`** | `.agents/skills/tokibi-html-component-preview/SKILL.md` | Quando o usuário pedir um preview HTML navegável, demonstração visual ou bancada interativa isolada (`previews/<escopo>/<nome>-preview.html`). |
 | **`operational-logging`** | `.agents/skills/tokibi-operational-logging/SKILL.md` | Ao criar ou alterar logs operacionais, auditoria (`src/server/audit/audit-logger.ts`), diagnósticos ou políticas de redaction e retenção. |
 | **`tokibi-regression-testing`** | `.agents/skills/tokibi-regression-testing/SKILL.md` | Ao corrigir bugs recorrentes ou proteger fluxos críticos com testes isolados em `tests/unit/` e `tests/integration/` (Vitest + AIMock). |
+| **`tokibi-versionamento`** | `.agents/skills/tokibi-versionamento/SKILL.md` | Ao concluir uma entrega que muda código, dependências ou banco, ou ao preparar uma release. |
 
 ### Skills Adaptadas do Ecossistema Tokibi (Princípios Aplicados à Stack Web/Fullstack)
 
@@ -71,7 +74,8 @@ As três skills abaixo foram trazidas da linha Tokibi Desktop (Windows/Rust/Taur
   2. `npm run lint` (0 erros)
   3. `npm test` (suíte Vitest + AIMock 100% verde)
   4. `npm run build` em mudanças estruturais ou de rotas
-  5. Atualizar `HANDOFF.md` e `CHANGELOG.md` (e `DEV_DIARY.md` quando relevante)
+  5. `npm run version:bump` em toda entrega que muda o produto (`docs/versionamento.md`)
+  6. Atualizar `HANDOFF.md` e `CHANGELOG.md` (e `DEV_DIARY.md` quando relevante)
 
 ---
 

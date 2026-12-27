@@ -12,7 +12,9 @@ export default function LoginPage() {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [workspaceName, setWorkspaceName] = useState("");
-  const [email, setEmail] = useState("dev@tokibi.studio");
+  const [email, setEmail] = useState(
+    process.env.NODE_ENV === "development" ? "dev@tokibi.studio" : "",
+  );
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -100,7 +102,9 @@ export default function LoginPage() {
           </CardTitle>
           <CardDescription>
             {mode === "login"
-              ? "Conta demo local: dev@tokibi.studio / tokibi123"
+              ? process.env.NODE_ENV === "development"
+                ? "Conta demo local: dev@tokibi.studio / tokibi123"
+                : "Entre com seu e-mail e senha."
               : "Um workspace exclusivo será criado automaticamente para você."}
           </CardDescription>
         </CardHeader>

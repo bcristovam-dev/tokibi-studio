@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
-import { assertWorkspaceRole } from "@/lib/rbac";
+import { assertWorkspaceRole, EDITOR_ROLES } from "@/lib/rbac";
 import { installStudioBlueprint, STUDIO_BLUEPRINTS } from "@/server/templates/blueprints";
 import { getAuthSession } from "@/server/services/workspace.service";
 
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
 
     assertWorkspaceRole(
       session.activeWorkspace.role,
-      ["owner", "editor"],
+      EDITOR_ROLES,
       "instalar templates no workspace",
     );
 
