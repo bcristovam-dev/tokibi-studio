@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
+import { assertWorkspaceRole, EDITOR_ROLES } from "@/lib/rbac";
 import {
   createWorkspaceAutomation,
   listWorkspaceAutomations,
@@ -45,6 +46,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const session = await requireAuthSession(request);
+    assertWorkspaceRole(session.activeWorkspace.role, EDITOR_ROLES, "alterar automações");
     const body = await request.json().catch(() => null);
     const parsed = createAutomationSchema.safeParse(body);
     if (!parsed.success) {

@@ -258,11 +258,7 @@ export function DatasetResultCard({ toolName, status, result }: DatasetResultCar
             disabled={pinning}
             onClick={() => void handlePinToDashboard()}
           >
-            {pinning ? (
-              <Loader2 className="h-3 w-3 animate-spin" />
-            ) : (
-              <Pin className="h-3 w-3" />
-            )}
+            {pinning ? <Loader2 className="h-3 w-3 animate-spin" /> : <Pin className="h-3 w-3" />}
             Fixar no Dashboard
           </Button>
         )}
@@ -374,13 +370,16 @@ export function AutomationRunCard({ status, result }: AutomationRunCardProps) {
   if (!run) return null;
 
   const isSuccess = run.status === "succeeded";
+  const isWaiting = run.status === "waiting_hitl";
 
   return (
     <div
       className={`my-2 rounded-lg border p-3 text-xs ${
         isSuccess
           ? "border-emerald-200 bg-emerald-50/40"
-          : "border-destructive/40 bg-destructive/5"
+          : isWaiting
+            ? "border-amber-300 bg-amber-50/40"
+            : "border-destructive/40 bg-destructive/5"
       }`}
     >
       <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2">
@@ -390,9 +389,11 @@ export function AutomationRunCard({ status, result }: AutomationRunCardProps) {
         </div>
         <Badge
           variant={isSuccess ? "secondary" : "outline"}
-          className={`text-[10px] ${isSuccess ? "" : "border-destructive/40 text-destructive"}`}
+          className={`text-[10px] ${
+            isSuccess || isWaiting ? "" : "border-destructive/40 text-destructive"
+          }`}
         >
-          {run.status}
+          {isWaiting ? "aguardando aprovação" : run.status}
         </Badge>
       </div>
 
@@ -418,9 +419,7 @@ export function AutomationRunCard({ status, result }: AutomationRunCardProps) {
                   {step.summary ? (
                     <p className="text-[11px] text-muted-foreground">{step.summary}</p>
                   ) : null}
-                  {step.error ? (
-                    <p className="text-[11px] text-destructive">{step.error}</p>
-                  ) : null}
+                  {step.error ? <p className="text-[11px] text-destructive">{step.error}</p> : null}
                 </div>
               </div>
               <Badge variant="outline" className="shrink-0 text-[10px]">
@@ -446,9 +445,38 @@ export function AutomationRunCard({ status, result }: AutomationRunCardProps) {
           className="h-6 px-2 text-[11px]"
           onClick={() => router.push(run.url)}
         >
-          Ver em Automações <ArrowUpRight className="h-3 w-3" />
+          {isWaiting ? "Aprovar em Automações" : "Ver em Automações"}{" "}
+          <ArrowUpRight className="h-3 w-3" />
         </Button>
       </div>
+    </div>
+  );
+}
+
+/** Mostra no chat o que o assistente guardou, para nada entrar na memória sem a pessoa ver. */
+export function MemoryCard({ status, result }: { status: string; result: unknown }) {
+  const router = useRouter();
+  if (status !== "complete") return null;
+  const data = parseToolResult(result);
+  if (!data) return null;
+  const saved = data.saved === true;
+
+  return (
+    <div className="my-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 p-3 text-xs">
+      <span className={saved ? "" : "text-destructive"}>
+        {saved
+          ? `Guardado na memória: ${String(data.content)}`
+          : String(data.error ?? "Não foi possível guardar.")}
+      </span>
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        className="h-6 px-2 text-[11px]"
+        onClick={() => router.push("/memory")}
+      >
+        Ver memória <ArrowUpRight className="h-3 w-3" />
+      </Button>
     </div>
   );
 }

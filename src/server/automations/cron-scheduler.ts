@@ -1,8 +1,9 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { automations } from "@/db/schema";
+import { automationRuns, automations } from "@/db/schema";
 import { executeAutomationWorkflow } from "@/mastra/workflows/runner";
+import type { AutomationStepState, WorkflowDefinition } from "@/types/database";
 
 /**
  * Avalia um único campo de expressão cron (ex: `*`, `*\/15`, `9-17`, `1,3,5`, `0`).
@@ -66,7 +67,21 @@ export function matchesCronExpression(expr: string, date: Date): boolean {
   );
 }
 
-const lastMinuteExecuted = new Map<string, string>();
+// Fica no `globalThis` porque o agendador e a rota `/tick` podem carregar cópias diferentes deste módulo.
+const globalForCron = globalThis as unknown as { tokibiCronLastMinute?: Map<string, string> };
+const lastMinuteExecuted = (globalForCron.tokibiCronLastMinute ??= new Map<string, string>());
+
+/** Repetir a execução depois de uma escrita ou notificação concluída duplicaria o efeito. */
+export function canRetryRun(
+  definition: WorkflowDefinition,
+  stepsState: AutomationStepState[],
+): boolean {
+  return !definition.steps.some(
+    (step, index) =>
+      (step.type === "api_call" || step.type === "notify") &&
+      (stepsState[index]?.status === "succeeded" || stepsState[index]?.status === "failed"),
+  );
+}
 
 function minuteKey(date: Date): string {
   return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}-${date.getHours()}-${date.getMinutes()}`;
@@ -104,6 +119,24 @@ export async function runDueCronAutomations(now = new Date(), workspaceIdFilter?
     }
     lastMinuteExecuted.set(auto.id, currentMinute);
 
+    // Não empilha pedidos: enquanto houver um aguardando aprovação, a automação espera.
+    const [waiting] = await db
+      .select({ id: automationRuns.id })
+      .from(automationRuns)
+      .where(
+        and(eq(automationRuns.automationId, auto.id), eq(automationRuns.status, "waiting_hitl")),
+      )
+      .limit(1);
+    if (waiting) {
+      triggered.push({
+        automationId: auto.id,
+        name: auto.name,
+        status: "waiting_hitl",
+        attempts: 0,
+      });
+      continue;
+    }
+
     let attempts = 0;
     let finalStatus = "failed";
 
@@ -119,7 +152,7 @@ export async function runDueCronAutomations(now = new Date(), workspaceIdFilter?
         definition: auto.workflowDefinition,
       });
       finalStatus = run.status;
-      if (run.status === "succeeded") break;
+      if (run.status !== "failed" || !canRetryRun(auto.workflowDefinition, run.stepsState)) break;
     }
 
     triggered.push({

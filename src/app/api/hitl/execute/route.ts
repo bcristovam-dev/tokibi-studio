@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
-import { assertWorkspaceRole } from "@/lib/rbac";
+import { assertWorkspaceRole, EDITOR_ROLES } from "@/lib/rbac";
 import { executeHitlWriteAction } from "@/server/services/hitl.service";
 import { requireAuthSession } from "@/server/services/workspace.service";
 
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     const session = await requireAuthSession(request);
     assertWorkspaceRole(
       session.activeWorkspace.role,
-      ["owner", "editor"],
+      EDITOR_ROLES,
       "aprovar ou executar operações de escrita (HITL)",
     );
     const body = await request.json().catch(() => null);

@@ -78,6 +78,7 @@ export async function getWorkspaceLlmRuntimeConfig(
   const model =
     settings.llmModel?.trim() ||
     settings.defaultLlmModel?.trim() ||
+    (provider === "auto" ? process.env.LLM_MODEL?.trim() : undefined) ||
     DEFAULT_MODELS_BY_PROVIDER[provider];
 
   let apiKey: string | undefined;

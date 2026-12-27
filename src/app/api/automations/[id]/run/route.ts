@@ -1,6 +1,9 @@
+import { RequestContext } from "@mastra/core/request-context";
 import { NextResponse } from "next/server";
 import { AppError } from "@/lib/errors";
+import { assertWorkspaceRole, EDITOR_ROLES } from "@/lib/rbac";
 import { executeAutomationWorkflow } from "@/mastra/workflows/runner";
+import { applyChatGPTSession } from "@/server/llm/request-context";
 import { getWorkspaceAutomationWithRuns } from "@/server/services/automation.service";
 import { requireAuthSession } from "@/server/services/workspace.service";
 
@@ -13,8 +16,12 @@ export async function POST(
 ) {
   try {
     const session = await requireAuthSession(request);
+    assertWorkspaceRole(session.activeWorkspace.role, EDITOR_ROLES, "executar automações");
     const { id } = await context.params;
     const { automation } = await getWorkspaceAutomationWithRuns(session.activeWorkspace.id, id);
+
+    const llmContext = new RequestContext();
+    await applyChatGPTSession(llmContext, request);
 
     const encoder = new TextEncoder();
 
@@ -32,6 +39,7 @@ export async function POST(
             triggeredBy: `manual:${session.user.id}`,
             actorUserId: session.user.id,
             definition: automation.workflowDefinition,
+            llmContext,
             onProgress: (event) => sendEvent(event),
           });
         } catch (err) {

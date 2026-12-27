@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
+import { assertWorkspaceRole, EDITOR_ROLES } from "@/lib/rbac";
 import {
   deleteWorkspaceAutomation,
   getWorkspaceAutomationWithRuns,
@@ -54,6 +55,7 @@ export async function PATCH(
   try {
     const session = await requireAuthSession(request);
     const { id } = await context.params;
+    assertWorkspaceRole(session.activeWorkspace.role, EDITOR_ROLES, "alterar automações");
     const body = await request.json().catch(() => null);
     const parsed = updateAutomationSchema.safeParse(body);
     if (!parsed.success) {
@@ -81,6 +83,7 @@ export async function DELETE(
   try {
     const session = await requireAuthSession(request);
     const { id } = await context.params;
+    assertWorkspaceRole(session.activeWorkspace.role, EDITOR_ROLES, "alterar automações");
     await deleteWorkspaceAutomation(session.activeWorkspace.id, id);
     return NextResponse.json({ deleted: true });
   } catch (error) {

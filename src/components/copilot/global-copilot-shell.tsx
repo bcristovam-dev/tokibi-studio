@@ -12,6 +12,7 @@ import {
   AutomationRunCard,
   CreatedResourceCard,
   DatasetResultCard,
+  MemoryCard,
 } from "@/components/copilot/generative-ui-cards";
 import {
   getContextualSuggestionsForPath,
@@ -41,20 +42,20 @@ export function GlobalCopilotShell({ activeWorkspaceSlug }: GlobalCopilotShellPr
   useCopilotAction({
     name: "navigateTo",
     description:
-      "Navega o usuário diretamente para uma página do Tokibi Studio (/ , /api-studio, /datasets, /dashboards, /audit ou /automations).",
+      "Navega o usuário diretamente para uma página do Tokibi Studio (/ , /api-studio, /datasets, /dashboards, /audit, /automations ou /memory).",
     parameters: [
       {
         name: "route",
         type: "string",
         description:
-          "Rota de destino (ex: '/dashboards', '/datasets', '/api-studio', '/audit', '/automations' ou '/').",
+          "Rota de destino (ex: '/dashboards', '/datasets', '/api-studio', '/audit', '/automations', '/memory' ou '/').",
         required: true,
       },
     ],
     handler: ({ route }) => {
       const safeRoute = resolveSafeNavigationRoute(route);
       if (!safeRoute) {
-        return `Rota "${route}" não reconhecida. Use /, /api-studio, /datasets, /dashboards, /audit ou /automations.`;
+        return `Rota "${route}" não reconhecida. Use /, /api-studio, /datasets, /dashboards, /audit, /automations ou /memory.`;
       }
       router.push(safeRoute);
       router.refresh();
@@ -108,6 +109,9 @@ export function GlobalCopilotShell({ activeWorkspaceSlug }: GlobalCopilotShellPr
       }
       if (name === "runAutomationTool" || name === "run-automation") {
         return <AutomationRunCard status={status} result={result} />;
+      }
+      if (name === "rememberFactTool" || name === "remember-fact") {
+        return <MemoryCard status={status} result={result} />;
       }
 
       return <></>;

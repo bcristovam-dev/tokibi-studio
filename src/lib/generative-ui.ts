@@ -118,7 +118,7 @@ export function parseAutomationRunResult(rawResult: unknown): {
   executed: boolean;
   runId?: string;
   automationName: string;
-  status: "running" | "succeeded" | "failed";
+  status: "running" | "waiting_hitl" | "succeeded" | "failed";
   stepsState: AutomationStepState[];
   errorMessage?: string;
   url: string;
@@ -135,6 +135,7 @@ export function parseAutomationRunResult(rawResult: unknown): {
       status:
         s.status === "pending" ||
         s.status === "running" ||
+        s.status === "waiting_hitl" ||
         s.status === "succeeded" ||
         s.status === "failed" ||
         s.status === "skipped"
@@ -145,8 +146,10 @@ export function parseAutomationRunResult(rawResult: unknown): {
     }));
 
   const rawStatus = result.status;
-  const status: "running" | "succeeded" | "failed" =
-    rawStatus === "succeeded" || rawStatus === "failed" ? rawStatus : "running";
+  const status: "running" | "waiting_hitl" | "succeeded" | "failed" =
+    rawStatus === "succeeded" || rawStatus === "failed" || rawStatus === "waiting_hitl"
+      ? rawStatus
+      : "running";
 
   return {
     executed: Boolean(result.executed),
@@ -172,6 +175,7 @@ export const ALLOWED_NAVIGATION_ROUTES = [
   "/dashboards",
   "/audit",
   "/automations",
+  "/memory",
   "/settings",
 ] as const;
 
@@ -200,6 +204,10 @@ export function resolveSafeNavigationRoute(input: string): AllowedNavigationRout
     automations: "/automations",
     automacoes: "/automations",
     automações: "/automations",
+    "/memory": "/memory",
+    memory: "/memory",
+    memoria: "/memory",
+    memória: "/memory",
     "/settings": "/settings",
     settings: "/settings",
     configuracoes: "/settings",

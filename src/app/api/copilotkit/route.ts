@@ -8,9 +8,7 @@ import { RequestContext } from "@mastra/core/request-context";
 import { NextRequest, NextResponse } from "next/server";
 import { mastra } from "@/mastra";
 import { REQUEST_CONTEXT_KEYS } from "@/mastra/model";
-import { resolveActiveChatGPTModel } from "@/server/llm/chatgpt-models";
-import { extractChatGPTSessionId, getChatGPTConnection } from "@/server/llm/chatgpt-session";
-import { getWorkspaceLlmRuntimeConfig } from "@/server/services/settings.service";
+import { applyChatGPTSession, applyWorkspaceLlmConfig } from "@/server/llm/request-context";
 import { getAuthSession } from "@/server/services/workspace.service";
 
 export const runtime = "nodejs";
@@ -63,40 +61,8 @@ export async function POST(req: NextRequest) {
     requestContext.set(REQUEST_CONTEXT_KEYS.activeWorkspaceId, session.activeWorkspace.id);
     requestContext.set(REQUEST_CONTEXT_KEYS.activeWorkspaceSlug, session.activeWorkspace.slug);
 
-    const llmConfig = await getWorkspaceLlmRuntimeConfig(session.activeWorkspace.id).catch(
-      () => null,
-    );
-    if (llmConfig) {
-      requestContext.set(REQUEST_CONTEXT_KEYS.llmProvider, llmConfig.provider);
-      requestContext.set(REQUEST_CONTEXT_KEYS.llmModel, llmConfig.model);
-      if (llmConfig.apiKey) {
-        requestContext.set(REQUEST_CONTEXT_KEYS.llmApiKey, llmConfig.apiKey);
-      }
-      if (llmConfig.baseUrl) {
-        requestContext.set(REQUEST_CONTEXT_KEYS.llmBaseUrl, llmConfig.baseUrl);
-      }
-    }
-  }
-
-  const chatgptSessionId = extractChatGPTSessionId(req);
-  if (session && chatgptSessionId) {
-    try {
-      const connection = await getChatGPTConnection(chatgptSessionId, true);
-      if (connection) {
-        requestContext.set(REQUEST_CONTEXT_KEYS.chatgptAccessToken, connection.accessToken);
-        const signal = AbortSignal.any([
-          connection.abort.signal,
-          req.signal,
-          AbortSignal.timeout(10_000),
-        ]);
-        const activeModel = await resolveActiveChatGPTModel(connection, signal).catch(() => null);
-        if (activeModel?.slug) {
-          requestContext.set(REQUEST_CONTEXT_KEYS.chatgptModel, activeModel.slug);
-        }
-      }
-    } catch {
-      // Se o refresh falhar, segue sem token OAuth (fallback para env/AIMock ou erro controlado).
-    }
+    await applyWorkspaceLlmConfig(requestContext, session.activeWorkspace.id).catch(() => undefined);
+    await applyChatGPTSession(requestContext, req);
   }
 
   const agents = createCopilotAgents(resourceId, requestContext);

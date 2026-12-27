@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Activity,
+  Brain,
   Building2,
   Database,
   Home,
@@ -44,6 +45,7 @@ const NAV_ITEMS = [
   { href: "/dashboards", label: "Dashboards", icon: LayoutDashboard },
   { href: "/audit", label: "HITL & Auditoria", icon: Activity },
   { href: "/automations", label: "Automações", icon: Workflow },
+  { href: "/memory", label: "Memória", icon: Brain },
   { href: "/settings", label: "Configurações", icon: Settings },
 ];
 
