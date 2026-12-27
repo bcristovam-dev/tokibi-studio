@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 5
+    groups:
+      copilotkit-e-mastra:
+        patterns: ["@copilotkit/*", "@mastra/*", "@ag-ui/*", "@ai-sdk/*"]
+      react-e-next:
+        patterns: ["next", "react", "react-dom", "eslint-config-next", "@types/react*"]
+      menores:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "docker-compose"
+    directory: "/docker"
+    schedule:
+      interval: "monthly"
+    ignore:
+      # Trocar a versão principal do PostgreSQL exige migrar os dados.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]

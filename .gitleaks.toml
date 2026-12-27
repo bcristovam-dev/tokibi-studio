@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Chave de exemplo do CI e segredos fictícios dos testes"
+regexes = [
+  '''(?:0123456789abcdef){4}''',
+  '''sk-tokibi-super-secret-123''',
+  '''sk-abcdefghijklmnop1234''',
+]

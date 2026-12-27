@@ -1,0 +1,25 @@
+name: Relatar um problema
+description: Algo não funciona como deveria
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Não publique senhas, chaves ou dados pessoais. Vulnerabilidades seguem a [política de segurança](https://github.com/bcristovam-dev/tokibi-studio/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Versão ou commit
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como reproduzir
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: O que aconteceu e o que você esperava
+    validations:
+      required: true
