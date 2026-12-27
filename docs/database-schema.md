@@ -455,6 +455,23 @@ Registra toda ação crítica, especialmente execuções de endpoints de escrita
 
 ---
 
+### 3.9 `assistant_memories` (Memória do Assistente)
+
+Fatos que o assistente guarda sobre uma pessoa. Pertencem a um usuário dentro de um workspace, e toda consulta filtra pelos dois.
+
+| Coluna | Tipo | Observação |
+| :--- | :--- | :--- |
+| `id` | `uuid` | Chave primária |
+| `workspace_id`, `user_id` | `uuid` | Donos do fato, com exclusão em cascata |
+| `category` | `text` | `profile`, `preference`, `project` ou `other` |
+| `content` | `text` | Até 500 caracteres, validados no serviço |
+| `source` | `text` | `assistant` (chat) ou `user` (tela Memória) |
+| `created_at`, `updated_at` | `timestamptz` | |
+
+Índice em `(workspace_id, user_id, updated_at)`. O limite é de 100 fatos por pessoa em cada workspace.
+
+---
+
 ## 4. Validação da Escolha do ORM: Drizzle ORM vs. Prisma
 
 | Critério                                   | Drizzle ORM (Escolhido)                             | Prisma                                               |

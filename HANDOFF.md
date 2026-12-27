@@ -1,8 +1,23 @@
 # HANDOFF — Tokibi Studio
 
-> Última atualização: 2026-12-17  
+> Última atualização: 2026-12-27 — versão 0.2.0 em desenvolvimento  
 > Workspace: `H:\.Projetos\tokibi-studio`  
 > Gerenciador de pacotes preferencial: `npm`
+
+---
+
+## 0. Próximos passos
+
+**Antes de usar a 0.2.0:** `npm run db:migrate`, `npm test`, `npm run build` e uma conferência no navegador das telas Memória e Automações. O que já foi verificado está no [`DEV_DIARY.md`](./DEV_DIARY.md).
+
+**Direção:** o Studio é o assistente pessoal da família Tokibi.
+
+1. ~~Base e memória pessoal~~ (0.2.0)
+2. Histórico de conversas com `@mastra/memory`
+3. Dia a dia: tarefas, lembretes e resumo diário
+4. Mídia: imagem e vídeo pelo chat, com Higgsfield, open-motion ou muse4ai
+5. Equipe de agentes especializados
+6. Integração com o Tokibi Desktop ([`docs/ecossistema-tokibi.md`](./docs/ecossistema-tokibi.md))
 
 ---
 
